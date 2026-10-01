@@ -20,11 +20,6 @@ function timeLabel(t: string) {
   const [h, m] = t.split(':').map(Number);
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
 }
-const timeOptions = Array.from({ length: (23 - 16) * 12 + 12 }, (_, i) => {
-  const minutes = 16 * 60 + i * 5;
-  const h = Math.floor(minutes / 60), m = minutes % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-}).filter((t) => t <= '23:55');
 function dateLabel(date: string) {
   const parsed = new Date(`${date}T12:00:00+05:30`);
   return Number.isNaN(parsed.getTime()) ? date : new Intl.DateTimeFormat('en-LK', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Colombo' }).format(parsed);
@@ -115,7 +110,7 @@ function RequestPage() {
             <div className="field"><FieldLabel htmlFor="account">Account</FieldLabel><select id="account" value={account} required onChange={(e) => setAccount(e.target.value as TransportRequestInput['account'])} data-testid="select-account"><option value="" disabled>Select account</option>{accounts.map((a) => <option key={a} value={a}>{a}</option>)}</select></div>
             <div className="field"><FieldLabel htmlFor="route">Travel Route &amp; Destination</FieldLabel><select id="route" value={route} required onChange={(e) => setRoute(e.target.value as TransportRequestInput['route'])} data-testid="select-route"><option value="" disabled>Select your route</option>{routes.map((r) => <option key={r} value={r}>{r}</option>)}</select></div>
           </div>
-          <div className="field off-time-field"><FieldLabel htmlFor="off-time" detail="5-minute intervals">Expected off time</FieldLabel><div className="select-wrap"><Clock3 size={17} /><select id="off-time" value={offTime} required onChange={(e) => setOffTime(e.target.value)} data-testid="select-off-time"><option value="" disabled>Choose a time</option>{timeOptions.map((t) => <option key={t} value={t}>{timeLabel(t)}</option>)}</select></div><small className="field-hint">Your expected departure from the office</small></div>
+          <div className="field off-time-field"><FieldLabel htmlFor="off-time">Expected Off Time:</FieldLabel><input id="off-time" className="time-input" type="time" lang="en-US" min="16:00" max="23:55" step={300} value={offTime} required onChange={(e) => setOffTime(e.target.value)} data-testid="select-off-time" /></div>
           <div className="employer-section">
             <div className="employer-heading"><div><FieldLabel htmlFor="employer-0">Employer Name</FieldLabel><p>Each name becomes an individually managed ride request.</p></div><span className="people-count" data-testid="text-employer-count"><Users size={14} /> {validEmployers.length} {validEmployers.length === 1 ? 'person' : 'people'}</span></div>
             <div className="employer-list">{employers.map((name, index) => <div className="employer-input-row" key={index}><span className="row-index mono">{String(index + 1).padStart(2, '0')}</span><input id={`employer-${index}`} value={name} onChange={(e) => updateEmployer(index, e.target.value)} placeholder="Full name" autoComplete="name" aria-label={`Employer name ${index + 1}`} required data-testid={`input-employer-${index}`} /><button type="button" className="icon-button remove-employer" aria-label={`Remove employer ${index + 1}`} disabled={employers.length === 1} onClick={() => removeEmployer(index)} data-testid={`button-remove-employer-${index}`}><Trash2 size={16} /></button></div>)}</div>
