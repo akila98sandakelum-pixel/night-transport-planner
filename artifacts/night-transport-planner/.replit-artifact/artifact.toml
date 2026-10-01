@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Night Transport Planner"
+description = "An internal transport planning app for employees to submit after-hours ride requests and for planners to group PickMe rides, track bookings, and export the current schedule."
+version = "1.0.0"
+id = "artifacts/night-transport-planner"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19868
+
+[services.development]
+run = "pnpm --filter @workspace/night-transport-planner run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/night-transport-planner", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/night-transport-planner/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19868"
+BASE_PATH = "/"
