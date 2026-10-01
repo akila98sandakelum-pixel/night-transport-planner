@@ -52,7 +52,9 @@ router.post("/transport/requests", async (req, res): Promise<void> => {
     if (
       error instanceof Error &&
       (error.message === "Every employer name must be provided." ||
-        error.message === "At least one employer name is required.")
+        error.message === "At least one employer name is required." ||
+        error.message ===
+          "Expected off time must be between 8:30 PM and 7:00 AM in 5-minute intervals.")
     ) {
       res.status(400).json({ error: error.message });
       return;

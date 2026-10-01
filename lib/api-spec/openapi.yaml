@@ -135,7 +135,7 @@ components:
         expectedOffTime:
           type: string
           pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
-          description: Local wall-clock time in 24-hour HH:mm format
+          description: Local wall-clock time in 24-hour HH:mm format, in 5-minute intervals from 20:30 through 07:00 the following day (inclusive)
         route:
           type: string
           enum: [Colombo Road, Minuwangoda Road, Negombo Road, Gampaha Road]
@@ -264,6 +264,7 @@ components:
           enum: [Colombo Road, Minuwangoda Road, Negombo Road, Gampaha Road]
         expectedOffTime:
           type: string
+          description: Local wall-clock time in 24-hour HH:mm format, in 5-minute intervals from 20:30 through 07:00 the following day (inclusive)
         employerName:
           type: string
         bookingTime:

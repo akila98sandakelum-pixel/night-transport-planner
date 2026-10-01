@@ -15,6 +15,9 @@ const TIME_ZONE = "Asia/Colombo";
 const CLEANUP_DELAY_MS = 15 * 60 * 60 * 1000;
 const MAX_GROUP_SIZE = 4;
 const MAX_GROUP_WINDOW_MINUTES = 30;
+const OVERNIGHT_WINDOW_START_MINUTES = 20 * 60 + 30;
+const OVERNIGHT_WINDOW_END_MINUTES = 7 * 60;
+const MINUTES_PER_DAY = 24 * 60;
 
 const localDateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: TIME_ZONE,
@@ -54,6 +57,22 @@ function isBeforeCutoff(date: Date): boolean {
 function minutesSinceMidnight(value: string): number {
   const [hour, minute] = value.split(":").map(Number);
   return hour * 60 + minute;
+}
+
+function minutesIntoTransportNight(value: string): number {
+  const minutes = minutesSinceMidnight(value);
+  return minutes <= OVERNIGHT_WINDOW_END_MINUTES
+    ? minutes + MINUTES_PER_DAY
+    : minutes;
+}
+
+function isValidExpectedOffTime(value: string): boolean {
+  const minutes = minutesSinceMidnight(value);
+  return (
+    minutes % 5 === 0 &&
+    (minutes >= OVERNIGHT_WINDOW_START_MINUTES ||
+      minutes <= OVERNIGHT_WINDOW_END_MINUTES)
+  );
 }
 
 function displayTime(value: string): string {
@@ -102,6 +121,12 @@ export async function createTransportRequest(
       employerCount: number;
     }
 > {
+  if (!isValidExpectedOffTime(input.expectedOffTime)) {
+    throw new Error(
+      "Expected off time must be between 8:30 PM and 7:00 AM in 5-minute intervals.",
+    );
+  }
+
   const employers = input.employers.map((name) =>
     name.trim().replace(/\s+/g, " "),
   );
@@ -261,8 +286,8 @@ function buildGroups(rows: FlatRow[]) {
       .filter((row) => row.route === route)
       .sort((left, right) => {
         const timeDifference =
-          minutesSinceMidnight(left.expectedOffTime) -
-          minutesSinceMidnight(right.expectedOffTime);
+          minutesIntoTransportNight(left.expectedOffTime) -
+          minutesIntoTransportNight(right.expectedOffTime);
         return (
           timeDifference ||
           left.applicationTime.localeCompare(right.applicationTime) ||
@@ -272,11 +297,13 @@ function buildGroups(rows: FlatRow[]) {
       });
 
     while (remaining.length > 0) {
-      const anchorMinutes = minutesSinceMidnight(remaining[0].expectedOffTime);
+      const anchorMinutes = minutesIntoTransportNight(
+        remaining[0].expectedOffTime,
+      );
       const members = remaining
         .filter(
           (row) =>
-            minutesSinceMidnight(row.expectedOffTime) - anchorMinutes <=
+            minutesIntoTransportNight(row.expectedOffTime) - anchorMinutes <=
             MAX_GROUP_WINDOW_MINUTES,
         )
         .slice(0, MAX_GROUP_SIZE);
@@ -286,7 +313,11 @@ function buildGroups(rows: FlatRow[]) {
       }
       const times = members
         .map((row) => row.expectedOffTime)
-        .sort((left, right) => minutesSinceMidnight(left) - minutesSinceMidnight(right));
+        .sort(
+          (left, right) =>
+            minutesIntoTransportNight(left) -
+            minutesIntoTransportNight(right),
+        );
       const routeSlug = route.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-");
       groups.push({
         groupId: `${routeSlug}-${members[0].employerId}`,
@@ -300,8 +331,8 @@ function buildGroups(rows: FlatRow[]) {
 
   groups.sort(
     (left, right) =>
-      minutesSinceMidnight(left.earliestOffTime) -
-        minutesSinceMidnight(right.earliestOffTime) ||
+      minutesIntoTransportNight(left.earliestOffTime) -
+        minutesIntoTransportNight(right.earliestOffTime) ||
       left.route.localeCompare(right.route) ||
       left.rows[0].employerName.localeCompare(right.rows[0].employerName) ||
       left.groupId.localeCompare(right.groupId),
