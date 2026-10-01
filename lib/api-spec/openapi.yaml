@@ -138,7 +138,7 @@ components:
           description: Local wall-clock time in 24-hour HH:mm format
         route:
           type: string
-          enum: [Colombo Road, Minuwangoda Road, Negombo Road]
+          enum: [Colombo Road, Minuwangoda Road, Negombo Road, Gampaha Road]
     TransportRequestCreated:
       type: object
       required: [applicationId, submittedAt, applicationDate, applicationTime, employerCount]
@@ -229,7 +229,7 @@ components:
           type: integer
         route:
           type: string
-          enum: [Colombo Road, Minuwangoda Road, Negombo Road]
+          enum: [Colombo Road, Minuwangoda Road, Negombo Road, Gampaha Road]
         employeeCount:
           type: integer
         earliestOffTime:
@@ -261,7 +261,7 @@ components:
           enum: [BEL, Inqube RM, Singer, Uniliver, Dialog]
         route:
           type: string
-          enum: [Colombo Road, Minuwangoda Road, Negombo Road]
+          enum: [Colombo Road, Minuwangoda Road, Negombo Road, Gampaha Road]
         expectedOffTime:
           type: string
         employerName:

@@ -27,6 +27,7 @@ export const TransportRequestInputRoute = {
   Colombo_Road: 'Colombo Road',
   Minuwangoda_Road: 'Minuwangoda Road',
   Negombo_Road: 'Negombo Road',
+  Gampaha_Road: 'Gampaha Road',
 } as const;
 
 export interface TransportRequestInput {
@@ -95,6 +96,7 @@ export const TransportGroupRoute = {
   Colombo_Road: 'Colombo Road',
   Minuwangoda_Road: 'Minuwangoda Road',
   Negombo_Road: 'Negombo Road',
+  Gampaha_Road: 'Gampaha Road',
 } as const;
 
 export type TransportEmployerRowAccount = typeof TransportEmployerRowAccount[keyof typeof TransportEmployerRowAccount];
@@ -115,6 +117,7 @@ export const TransportEmployerRowRoute = {
   Colombo_Road: 'Colombo Road',
   Minuwangoda_Road: 'Minuwangoda Road',
   Negombo_Road: 'Negombo Road',
+  Gampaha_Road: 'Gampaha Road',
 } as const;
 
 export type TransportEmployerRowStatus = typeof TransportEmployerRowStatus[keyof typeof TransportEmployerRowStatus];

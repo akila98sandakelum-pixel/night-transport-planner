@@ -14,7 +14,7 @@ import './app.css';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: true } } });
 const accounts: TransportRequestInput['account'][] = ['BEL', 'Inqube RM', 'Singer', 'Uniliver', 'Dialog'];
-const routes: TransportRequestInput['route'][] = ['Colombo Road', 'Minuwangoda Road', 'Negombo Road'];
+const routes: TransportRequestInput['route'][] = ['Colombo Road', 'Minuwangoda Road', 'Negombo Road', 'Gampaha Road'];
 
 function timeLabel(t: string) {
   const [h, m] = t.split(':').map(Number);

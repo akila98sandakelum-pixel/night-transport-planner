@@ -13,4 +13,5 @@ export const TransportEmployerRowRoute = {
   Colombo_Road: 'Colombo Road',
   Minuwangoda_Road: 'Minuwangoda Road',
   Negombo_Road: 'Negombo Road',
+  Gampaha_Road: 'Gampaha Road',
 } as const;
