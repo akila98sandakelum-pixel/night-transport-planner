@@ -33,18 +33,21 @@ function errorText(error: unknown) {
 }
 
 function TopBar({ active }: { active: 'request' | 'dashboard' }) {
-  return <header className="topbar">
-    <Link href="/" className="brand-link" data-testid="link-brand-home">
-      <span className="brand-mark"><Moon size={17} strokeWidth={2.2} /></span>
-      <span className="brand-wordmark">NIGHT<span> / </span>TRANSPORT</span>
-    </Link>
-    <div className="header-right">
-      <span className="service-label"><span className="live-dot" /> COLOMBO OPERATIONS</span>
-      <nav aria-label="Main navigation" className="main-nav">
-        <Link href="/" className={`nav-link ${active === 'request' ? 'selected' : ''}`} data-testid="link-request">Request a ride</Link>
-        <Link href="/dashboard" className={`nav-link ${active === 'dashboard' ? 'selected' : ''}`} data-testid="link-dashboard">Planner dashboard</Link>
-      </nav>
+  return <header className="site-header">
+    <div className="topbar">
+      <Link href="/" className="brand-link" data-testid="link-brand-home">
+        <span className="brand-mark"><Moon size={17} strokeWidth={2.2} /></span>
+        <span className="brand-wordmark">NIGHT<span> / </span>TRANSPORT</span>
+      </Link>
+      <div className="header-right">
+        <span className="service-label"><span className="live-dot" /> COLOMBO OPERATIONS</span>
+        <nav aria-label="Main navigation" className="main-nav">
+          <Link href="/" className={`nav-link ${active === 'request' ? 'selected' : ''}`} data-testid="link-request">Request a ride</Link>
+          <Link href="/dashboard" className={`nav-link ${active === 'dashboard' ? 'selected' : ''}`} data-testid="link-dashboard">Planner dashboard</Link>
+        </nav>
+      </div>
     </div>
+    <div className="header-credit">Powered by Akila Sandakelum</div>
   </header>;
 }
 
@@ -113,7 +116,7 @@ function RequestPage() {
            <div className="form-footer"><span className="secure-copy"><ShieldCheck size={15} /> Details shared with your transport planner only</span><button className="submit-button" type="submit" disabled={create.isPending} data-testid="button-submit-request">{create.isPending ? <><LoaderCircle className="spin" size={17} /> Submitting…</> : <>Submit request <ArrowRight size={17} /></>}</button></div>
         </form>
       </section>
-      <footer className="request-footer"><span>AFTER-HOURS TRANSPORT DESK</span><span>Times shown in Sri Lanka Standard Time · UTC+5:30</span><span className="powered-by">Powered by Akila Sandakelum</span></footer>
+      <footer className="request-footer"><span>AFTER-HOURS TRANSPORT DESK</span><span>Times shown in Sri Lanka Standard Time · UTC+5:30</span></footer>
     </main>
   </div>;
 }
@@ -311,7 +314,7 @@ function DashboardPage() {
           </div> :
             <div className="empty-state" data-testid="status-schedule-empty"><span className="empty-mark"><MapPin size={22} /></span><strong>{activeFilters ? 'No matching employees' : 'No transport requests yet'}</strong><p>{activeFilters ? 'Try a different search or clear the filters to see all requests.' : 'Submitted employee requests will appear here, organised by expected off time.'}</p>{activeFilters && <button type="button" className="outline-button" onClick={resetFilters} data-testid="button-empty-reset">Clear filters</button>}</div>}
         </section>
-        <footer className="dashboard-footer"><span>Schedule refreshes automatically every 30 seconds.</span><span>All times shown in Asia/Colombo.</span><span className="powered-by">Powered by Akila Sandakelum</span></footer>
+        <footer className="dashboard-footer"><span>Schedule refreshes automatically every 30 seconds.</span><span>All times shown in Asia/Colombo.</span></footer>
       </>}
     </main>
   </div>;

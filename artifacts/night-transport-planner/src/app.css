@@ -1,5 +1,7 @@
 .app-shell { min-height: 100dvh; background: #f3f1eb; }
-.topbar { height: 72px; padding: 0 clamp(20px, 5vw, 76px); display: flex; align-items: center; justify-content: space-between; background: #fbfaf6; border-bottom: 1px solid #deded7; position: relative; z-index: 2; }
+.site-header { position: relative; z-index: 2; background: #fbfaf6; }
+.topbar { height: 72px; padding: 0 clamp(20px, 5vw, 76px); display: flex; align-items: center; justify-content: space-between; background: #fbfaf6; position: relative; }
+.header-credit { min-height: 25px; display: flex; align-items: center; padding: 0 clamp(20px, 5vw, 76px); border-bottom: 1px solid #deded7; color: #77847f; font: 9px var(--app-font-mono); letter-spacing: .02em; }
 .brand-link { display: flex; align-items: center; gap: 11px; text-decoration: none; color: #253440; }
 .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; color: #f4eee2; background: #1b5146; }
 .brand-wordmark { font: 800 12px/1 var(--app-font-serif); letter-spacing: .105em; }
@@ -60,7 +62,6 @@
 .submit-button:disabled,.export-button:disabled { opacity: .54; cursor: not-allowed; }
 .request-footer { display: flex; justify-content: space-between; padding: 17px 5px 0; color: #878e8a; font: 9px var(--app-font-mono); letter-spacing: .03em; }
 .request-footer span:first-child { color: #62766d; letter-spacing: .09em; }
-.powered-by { color: #77847f; font-size: 9px; letter-spacing: .02em; white-space: nowrap; }
 .inline-alert { display: flex; align-items: center; gap: 9px; margin: 0 0 18px; padding: 11px 13px; border-radius: 6px; color: #516357; background: #eff4ee; font-size: 12px; }
 .alert-warn { background: #f6f0df; color: #755b27; }
 .alert-error { background: #f8ebe8; color: #98463c; }
@@ -205,6 +206,7 @@
 }
 @media (max-width: 640px) {
   .topbar { height: 62px; padding: 0 16px; }
+  .header-credit { min-height: 23px; padding: 0 16px; font-size: 8px; }
   .brand-mark { width: 31px; height: 31px; }
   .brand-wordmark { font-size: 10px; }
   .header-right { gap: 0; }
