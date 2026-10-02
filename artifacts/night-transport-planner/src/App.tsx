@@ -166,16 +166,7 @@ function DashboardPage() {
       (!accountFilter || row.account === accountFilter) && (!routeFilter || row.route === routeFilter) && (!statusFilter || row.status === statusFilter)
     ) })).filter((g) => g.rows.length > 0);
   }, [groups, search, accountFilter, routeFilter, statusFilter]);
-  const visibleRows = useMemo(() => visibleGroups
-    .flatMap((group) => group.rows)
-    .sort((left, right) =>
-      left.expectedOffTime.localeCompare(right.expectedOffTime) ||
-      left.applicationDate.localeCompare(right.applicationDate) ||
-      left.applicationTime.localeCompare(right.applicationTime) ||
-      left.route.localeCompare(right.route) ||
-      left.employerName.localeCompare(right.employerName) ||
-      left.employerId.localeCompare(right.employerId)
-    ), [visibleGroups]);
+  const visibleRows = useMemo(() => visibleGroups.flatMap((group) => group.rows), [visibleGroups]);
   const activeFilters = !!(search || accountFilter || routeFilter || statusFilter);
   const resetFilters = () => { setSearch(''); setAccountFilter(''); setRouteFilter(''); setStatusFilter(''); };
   const exportFile = async () => {
@@ -228,16 +219,29 @@ function DashboardPage() {
           {visibleRows.length > 0 ? <div className="table-scroll spreadsheet-table-wrap" role="region" aria-label="Transport request table" tabIndex={0}>
             <table className="employee-table spreadsheet-table" data-testid="table-transport-requests">
               <thead><tr><th scope="col">Application Date</th><th scope="col">Application Time</th><th scope="col">Account</th><th scope="col">Travel Route &amp; Destination</th><th scope="col">Expected Off Time</th><th scope="col">Employer Name</th><th scope="col">Booking Time</th><th scope="col">Status</th></tr></thead>
-              <tbody>{visibleRows.map((row) => <tr key={row.employerId} data-testid={`row-employee-${row.employerId}`}>
-                <td data-label="Application date"><span className="submitted-date">{shortDateLabel(row.applicationDate)}</span></td>
-                <td data-label="Application time" className="mono">{timeLabel(row.applicationTime)}</td>
-                <td data-label="Account"><span className="account-tag">{row.account}</span></td>
-                <td data-label="Travel route and destination"><span className="route-cell">{row.route}</span></td>
-                <td data-label="Expected off time" className="mono cell-time">{timeLabel(row.expectedOffTime)}</td>
-                <td data-label="Employer name"><span className="employee-name">{row.employerName}</span></td>
-                <td data-label="Booking time" className="mono cell-booking">{timeLabel(row.bookingTime)}</td>
-                <td data-label="Status"><StatusEditor row={row} /></td>
-              </tr>)}</tbody>
+              {visibleGroups.map((group) => <tbody key={group.groupId} data-testid={`group-${group.groupId}`}>
+                <tr className="group-band-row" data-testid={`row-group-${group.groupId}`}>
+                  <th scope="rowgroup" colSpan={8}>
+                    <div className="group-band-content">
+                      <span className="group-band-number">GROUP {String(group.groupNumber).padStart(2, '0')}</span>
+                      <span className="group-band-route">{group.route}</span>
+                      <span className="group-band-members">{group.rows.length === group.employeeCount ? `${group.employeeCount} employees` : `${group.rows.length} of ${group.employeeCount} shown`}</span>
+                      <span className="group-band-time">Expected off {timeLabel(group.earliestOffTime)} – {timeLabel(group.latestOffTime)}</span>
+                      <span className="group-band-booking">Booking {timeLabel(group.bookingTime)}</span>
+                    </div>
+                  </th>
+                </tr>
+                {group.rows.map((row) => <tr key={row.employerId} data-testid={`row-employee-${row.employerId}`}>
+                  <td data-label="Application date"><span className="submitted-date">{shortDateLabel(row.applicationDate)}</span></td>
+                  <td data-label="Application time" className="mono">{timeLabel(row.applicationTime)}</td>
+                  <td data-label="Account"><span className="account-tag">{row.account}</span></td>
+                  <td data-label="Travel route and destination"><span className="route-cell">{row.route}</span></td>
+                  <td data-label="Expected off time" className="mono cell-time">{timeLabel(row.expectedOffTime)}</td>
+                  <td data-label="Employer name"><span className="employee-name">{row.employerName}</span></td>
+                  <td data-label="Booking time" className="mono cell-booking">{timeLabel(row.bookingTime)}</td>
+                  <td data-label="Status"><StatusEditor row={row} /></td>
+                </tr>)}
+              </tbody>)}
             </table>
           </div> :
             <div className="empty-state" data-testid="status-schedule-empty"><span className="empty-mark"><MapPin size={22} /></span><strong>{activeFilters ? 'No matching employees' : 'No transport requests yet'}</strong><p>{activeFilters ? 'Try a different search or clear the filters to see all requests.' : 'Submitted employee requests will appear here, organised by expected off time.'}</p>{activeFilters && <button type="button" className="outline-button" onClick={resetFilters} data-testid="button-empty-reset">Clear filters</button>}</div>}

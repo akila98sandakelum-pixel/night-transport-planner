@@ -129,6 +129,12 @@
 .employee-table tbody tr:nth-child(odd) td { background: #e8f3f6; }
 .employee-table tbody tr:nth-child(even) td { background: #fbfcfc; }
 .employee-table tbody tr:hover td { background: #f5f0df; }
+.employee-table .group-band-row th { height: 34px; padding: 5px 13px; border-top: 2px solid #c4d4ca; border-right: 0; background: #e4ede7; color: #34584b; }
+.group-band-content { display: flex; align-items: center; gap: 6px 18px; min-height: 24px; flex-wrap: wrap; }
+.group-band-number { color: #386a57; font: 600 9px var(--app-font-mono); letter-spacing: .08em; }
+.group-band-route { color: #2d4840; font-size: 10px; font-weight: 700; }
+.group-band-members,.group-band-time { color: #64756c; font: 500 9px var(--app-font-sans); }
+.group-band-booking { margin-left: auto; color: #966b2b; font: 600 9px var(--app-font-mono); }
 .employee-name { display: block; color: #2c4147; font-size: 10px; font-weight: 700; }
 .account-tag { display: inline-block; padding: 4px 7px; border-radius: 3px; color: #586d65; background: #eff0e9; font-size: 9px; font-weight: 600; }
 .route-cell { display: flex; align-items: center; color: #52636a; font-size: 10px; }
