@@ -119,7 +119,7 @@ function RequestPage() {
           <div className="form-footer"><span className="secure-copy"><ShieldCheck size={15} /> Details shared with your transport planner only</span><button className="submit-button" type="submit" disabled={create.isPending || accepting === false || dashboardQuery.isLoading || dashboardQuery.isError} data-testid="button-submit-request">{create.isPending ? <><LoaderCircle className="spin" size={17} /> Submitting…</> : <>Submit request <ArrowRight size={17} /></>}</button></div>
         </form>
       </section>
-      <footer className="request-footer"><span>AFTER-HOURS TRANSPORT DESK</span><span>Times shown in Sri Lanka Standard Time · UTC+5:30</span></footer>
+      <footer className="request-footer"><span>AFTER-HOURS TRANSPORT DESK</span><span>Times shown in Sri Lanka Standard Time · UTC+5:30</span><span className="powered-by">Powered by Akila Sandakelum</span></footer>
     </main>
   </div>;
 }
@@ -219,8 +219,8 @@ function DashboardPage() {
           {visibleRows.length > 0 ? <div className="table-scroll spreadsheet-table-wrap" role="region" aria-label="Transport request table" tabIndex={0}>
             <table className="employee-table spreadsheet-table" data-testid="table-transport-requests">
               <thead><tr><th scope="col">Application Date</th><th scope="col">Application Time</th><th scope="col">Account</th><th scope="col">Travel Route &amp; Destination</th><th scope="col">Expected Off Time</th><th scope="col">Employer Name</th><th scope="col">Booking Time</th><th scope="col">Status</th></tr></thead>
-              {visibleGroups.map((group) => <tbody key={group.groupId} data-testid={`group-${group.groupId}`}>
-                <tr className={`group-band-row group-band-color-${((group.groupNumber - 1) % 4) + 1}`} data-testid={`row-group-${group.groupId}`}>
+              {visibleGroups.map((group) => <tbody key={group.groupId} className={`group-band-color-${((group.groupNumber - 1) % 2) + 1}`} data-testid={`group-${group.groupId}`}>
+                <tr className="group-band-row" data-testid={`row-group-${group.groupId}`}>
                   <th scope="rowgroup" colSpan={8}>
                     <div className="group-band-content">
                       <span className="group-band-number">GROUP {String(group.groupNumber).padStart(2, '0')}</span>
@@ -246,7 +246,7 @@ function DashboardPage() {
           </div> :
             <div className="empty-state" data-testid="status-schedule-empty"><span className="empty-mark"><MapPin size={22} /></span><strong>{activeFilters ? 'No matching employees' : 'No transport requests yet'}</strong><p>{activeFilters ? 'Try a different search or clear the filters to see all requests.' : 'Submitted employee requests will appear here, organised by expected off time.'}</p>{activeFilters && <button type="button" className="outline-button" onClick={resetFilters} data-testid="button-empty-reset">Clear filters</button>}</div>}
         </section>
-        <footer className="dashboard-footer"><span>Schedule refreshes automatically every 30 seconds.</span><span>{dashboard.cleanupAt ? `Daily cleanup ${new Date(dashboard.cleanupAt).toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Colombo' })}` : 'Times are calculated in Asia/Colombo'}</span></footer>
+        <footer className="dashboard-footer"><span>Schedule refreshes automatically every 30 seconds.</span><span>{dashboard.cleanupAt ? `Daily cleanup ${new Date(dashboard.cleanupAt).toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Colombo' })}` : 'Times are calculated in Asia/Colombo'}</span><span className="powered-by">Powered by Akila Sandakelum</span></footer>
       </>}
     </main>
   </div>;
