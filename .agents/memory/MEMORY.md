@@ -1,1 +1,2 @@
 - [Workflow restart port conflicts](workflow-restart-port-conflicts.md) — a failed restart can leave the prior app process bound, so inspect before retrying.
+- [Transport request retention](transport-request-retention.md) — requests stay open all day; data from before 1 PM Colombo time is purged daily.

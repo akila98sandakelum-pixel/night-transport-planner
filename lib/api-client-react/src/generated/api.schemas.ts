@@ -160,13 +160,10 @@ export interface TransportDashboard {
   localDate: string;
   /** Current Asia/Colombo time in HH:mm:ss format */
   localTime: string;
-  /** Daily Asia/Colombo submission deadline */
-  cutoffTime: string;
-  acceptingRequests: boolean;
+  /** Daily Asia/Colombo data cleanup time in HH:mm format */
+  cleanupTime: string;
   /** @nullable */
   latestSubmissionAt: string | null;
-  /** @nullable */
-  cleanupAt: string | null;
   summary: TransportSummary;
   groups: TransportGroup[];
 }

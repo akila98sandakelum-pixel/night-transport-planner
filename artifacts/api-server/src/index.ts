@@ -1,6 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
-import { cleanupExpiredTransportData } from "./lib/night-transport";
+import { cleanupDailyTransportData } from "./lib/night-transport";
 
 const rawPort = process.env["PORT"];
 
@@ -25,9 +25,9 @@ app.listen(port, (err) => {
   logger.info({ port }, "Server listening");
 
   const cleanup = () => {
-    void cleanupExpiredTransportData()
+    void cleanupDailyTransportData()
       .then((cleared) => {
-        if (cleared) logger.info("Expired night transport cycle cleared");
+        if (cleared) logger.info("Daily night transport data cleanup completed");
       })
       .catch((error: unknown) => {
         logger.error({ error }, "Night transport cleanup failed");

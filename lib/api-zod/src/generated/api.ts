@@ -28,10 +28,8 @@ export const GetTransportDashboardResponse = zod.object({
   "serverNow": zod.coerce.date(),
   "localDate": zod.string().regex(getTransportDashboardResponseLocalDateRegExp),
   "localTime": zod.string().describe('Current Asia/Colombo time in HH:mm:ss format'),
-  "cutoffTime": zod.string().describe('Daily Asia/Colombo submission deadline'),
-  "acceptingRequests": zod.boolean(),
+  "cleanupTime": zod.string().describe('Daily Asia/Colombo data cleanup time in HH:mm format'),
   "latestSubmissionAt": zod.coerce.date().nullable(),
-  "cleanupAt": zod.coerce.date().nullable(),
   "summary": zod.object({
   "totalEmployees": zod.number().int(),
   "pending": zod.number().int(),

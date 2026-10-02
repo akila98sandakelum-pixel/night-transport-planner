@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/reac
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
 import { useCreateTransportRequest, useExportTransportDashboard, useGetTransportDashboard, useUpdateTransportEmployerStatus, getGetTransportDashboardQueryKey, getExportTransportDashboardQueryKey } from '@workspace/api-client-react';
 import type { TransportDashboard, TransportEmployerRow, TransportRequestInput } from '@workspace/api-client-react';
-import { AlertCircle, ArrowDownToLine, ArrowRight, Check, Clock3, FileSpreadsheet, FilterX, LayoutGrid, LoaderCircle, MapPin, Moon, Plus, RefreshCw, Search, ShieldCheck, Table2, Trash2, Users, X } from 'lucide-react';
+import { AlertCircle, ArrowDownToLine, ArrowRight, Check, FileSpreadsheet, FilterX, LayoutGrid, LoaderCircle, MapPin, Moon, Plus, RefreshCw, Search, ShieldCheck, Table2, Trash2, Users, X } from 'lucide-react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -60,15 +60,13 @@ function RequestPage() {
   const submissionKey = useRef<{ signature: string; key: string } | null>(null);
   const submittingRef = useRef(false);
   const create = useCreateTransportRequest();
-  const dashboardQuery = useGetTransportDashboard({ query: { queryKey: getGetTransportDashboardQueryKey(), refetchInterval: 30000 } });
-  const accepting = dashboardQuery.data?.acceptingRequests;
   const addEmployer = () => setEmployers((current) => [...current, '']);
   const updateEmployer = (index: number, value: string) => setEmployers((current) => current.map((name, i) => i === index ? value : name));
   const removeEmployer = (index: number) => setEmployers((current) => current.filter((_, i) => i !== index));
   const validEmployers = employers.map((name) => name.trim()).filter(Boolean);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (submittingRef.current || create.isPending || !account || !route || !offTime || employers.some((name) => !name.trim()) || !validEmployers.length || accepting === false) return;
+    if (submittingRef.current || create.isPending || !account || !route || !offTime || employers.some((name) => !name.trim()) || !validEmployers.length) return;
     const requestDetails = { account, route, expectedOffTime: offTime, employers: validEmployers };
     const signature = JSON.stringify(requestDetails);
     if (!submissionKey.current || submissionKey.current.signature !== signature) {
@@ -92,17 +90,13 @@ function RequestPage() {
       <section className="request-intro">
         <div className="eyebrow"><span className="eyebrow-line" /> AFTER-HOURS PICKME COORDINATION</div>
         <h1>Night Transport<br /><span>Request</span></h1>
-        <p className="intro-subtitle">Submit your transport requirement before 9:00 PM.</p>
+        <p className="intro-subtitle">Share your route and expected off time to arrange a shared ride.</p>
         <div className="intro-note"><ShieldCheck size={15} /><span>Requests are grouped by route to arrange shared rides.</span></div>
       </section>
       <section className="request-card" aria-labelledby="request-heading">
         <div className="card-head">
           <div><span className="section-kicker">EMPLOYEE REQUEST</span><h2 id="request-heading">Transport details</h2></div>
-          <span className="deadline-badge"><Clock3 size={14} /> DAILY CUTOFF <b>9:00 PM</b></span>
         </div>
-        {dashboardQuery.isLoading && <div className="inline-alert" role="status" data-testid="status-service-loading"><LoaderCircle className="spin" size={17} /> Checking request availability…</div>}
-        {dashboardQuery.isError && <div className="inline-alert alert-warn" role="alert" data-testid="status-service-error"><AlertCircle size={17} /> Availability could not be confirmed. Try refreshing the page or check with your planner.</div>}
-        {accepting === false && <div className="closed-notice" role="status" data-testid="status-requests-closed"><span className="closed-icon"><Clock3 size={18} /></span><span><strong>Requests are closed for today</strong><small>The daily submission window has ended. Please contact your transport planner for assistance.</small></span></div>}
         {success && <div className="success-notice" role="status" data-testid="status-request-success"><span className="success-icon"><Check size={19} /></span><div><strong>Transport request submitted successfully.</strong><p>{success.count} {success.count === 1 ? 'employee' : 'employees'} submitted at <b className="mono">{timeLabel(success.applicationTime)}</b> Colombo time.</p></div><button type="button" className="icon-button success-close" aria-label="Dismiss success message" data-testid="button-dismiss-success" onClick={() => setSuccess(null)}><X size={17} /></button></div>}
         {create.isError && <div className="inline-alert alert-error" role="alert" data-testid="status-request-error"><AlertCircle size={17} /> {errorText(create.error)} <button type="button" className="text-button" onClick={() => create.reset()} data-testid="button-dismiss-error">Dismiss</button></div>}
         <form onSubmit={submit}>
@@ -114,9 +108,9 @@ function RequestPage() {
           <div className="employer-section">
             <div className="employer-heading"><div><FieldLabel htmlFor="employer-0">Employer Name</FieldLabel><p>Each name becomes an individually managed ride request.</p></div><span className="people-count" data-testid="text-employer-count"><Users size={14} /> {validEmployers.length} {validEmployers.length === 1 ? 'person' : 'people'}</span></div>
             <div className="employer-list">{employers.map((name, index) => <div className="employer-input-row" key={index}><span className="row-index mono">{String(index + 1).padStart(2, '0')}</span><input id={`employer-${index}`} value={name} onChange={(e) => updateEmployer(index, e.target.value)} placeholder="Full name" autoComplete="name" aria-label={`Employer name ${index + 1}`} required data-testid={`input-employer-${index}`} /><button type="button" className="icon-button remove-employer" aria-label={`Remove employer ${index + 1}`} disabled={employers.length === 1} onClick={() => removeEmployer(index)} data-testid={`button-remove-employer-${index}`}><Trash2 size={16} /></button></div>)}</div>
-            <button type="button" className="add-employer" onClick={addEmployer} disabled={accepting === false} data-testid="button-add-employer"><Plus size={16} /> + Add</button>
+             <button type="button" className="add-employer" onClick={addEmployer} data-testid="button-add-employer"><Plus size={16} /> + Add</button>
           </div>
-          <div className="form-footer"><span className="secure-copy"><ShieldCheck size={15} /> Details shared with your transport planner only</span><button className="submit-button" type="submit" disabled={create.isPending || accepting === false || dashboardQuery.isLoading || dashboardQuery.isError} data-testid="button-submit-request">{create.isPending ? <><LoaderCircle className="spin" size={17} /> Submitting…</> : <>Submit request <ArrowRight size={17} /></>}</button></div>
+           <div className="form-footer"><span className="secure-copy"><ShieldCheck size={15} /> Details shared with your transport planner only</span><button className="submit-button" type="submit" disabled={create.isPending} data-testid="button-submit-request">{create.isPending ? <><LoaderCircle className="spin" size={17} /> Submitting…</> : <>Submit request <ArrowRight size={17} /></>}</button></div>
         </form>
       </section>
       <footer className="request-footer"><span>AFTER-HOURS TRANSPORT DESK</span><span>Times shown in Sri Lanka Standard Time · UTC+5:30</span><span className="powered-by">Powered by Akila Sandakelum</span></footer>
@@ -250,8 +244,7 @@ function DashboardPage() {
         <section className="schedule-strip" aria-label="Schedule time information" data-testid="panel-schedule-time">
           <div className="date-block"><span className="small-label">SCHEDULE FOR</span><strong data-testid="text-local-date">{dateLabel(dashboard.localDate)}</strong></div>
           <div className="local-time-block"><span className="small-label"><span className="live-dot" /> SRI LANKA LOCAL TIME</span><strong className="mono" data-testid="text-local-time">{dashboard.localTime.slice(0, 5)}<small>:{dashboard.localTime.slice(6, 8)}</small></strong></div>
-          <div className="cutoff-block"><span className="small-label">REQUEST CUTOFF</span><strong className="mono" data-testid="text-cutoff-time">{timeLabel(dashboard.cutoffTime)}</strong></div>
-          <div className={`accepting-state ${dashboard.acceptingRequests ? 'open' : 'closed'}`} data-testid="status-accepting-requests"><span />{dashboard.acceptingRequests ? 'Accepting requests' : 'Request window closed'}</div>
+          <div className="cleanup-block"><span className="small-label">DAILY DATA CLEANUP</span><strong className="mono" data-testid="text-cleanup-time">{timeLabel(dashboard.cleanupTime)}</strong></div>
         </section>
         <section className="stats-strip" aria-label="Request totals">
           <Stat label="EMPLOYEES" value={dashboard.summary.totalEmployees} testId="stat-total-employees" />
@@ -318,7 +311,7 @@ function DashboardPage() {
           </div> :
             <div className="empty-state" data-testid="status-schedule-empty"><span className="empty-mark"><MapPin size={22} /></span><strong>{activeFilters ? 'No matching employees' : 'No transport requests yet'}</strong><p>{activeFilters ? 'Try a different search or clear the filters to see all requests.' : 'Submitted employee requests will appear here, organised by expected off time.'}</p>{activeFilters && <button type="button" className="outline-button" onClick={resetFilters} data-testid="button-empty-reset">Clear filters</button>}</div>}
         </section>
-        <footer className="dashboard-footer"><span>Schedule refreshes automatically every 30 seconds.</span><span>{dashboard.cleanupAt ? `Daily cleanup ${new Date(dashboard.cleanupAt).toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Colombo' })}` : 'Times are calculated in Asia/Colombo'}</span><span className="powered-by">Powered by Akila Sandakelum</span></footer>
+        <footer className="dashboard-footer"><span>Schedule refreshes automatically every 30 seconds.</span><span>All times shown in Asia/Colombo.</span><span className="powered-by">Powered by Akila Sandakelum</span></footer>
       </>}
     </main>
   </div>;

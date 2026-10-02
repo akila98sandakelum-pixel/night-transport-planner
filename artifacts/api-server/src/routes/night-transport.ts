@@ -39,12 +39,6 @@ router.post("/transport/requests", async (req, res): Promise<void> => {
       });
       return;
     }
-    if (result.closed) {
-      res.status(403).json({
-        error: "Applications for tonight's transport are closed.",
-      });
-      return;
-    }
     res
       .status(201)
       .json(CreateTransportRequestResponse.parse(result));

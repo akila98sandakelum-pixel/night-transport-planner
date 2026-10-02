@@ -57,8 +57,6 @@ paths:
                 $ref: "#/components/schemas/TransportRequestCreated"
         "400":
           description: Invalid request data
-        "403":
-          description: The 9:00 PM Sri Lanka cutoff has passed
         "409":
           description: The idempotency key was already used for different request details
   /transport/employers/{employerId}/status:
@@ -179,7 +177,7 @@ components:
     TransportDashboard:
       type: object
       required:
-        [serverNow, localDate, localTime, cutoffTime, acceptingRequests, latestSubmissionAt, cleanupAt, summary, groups]
+        [serverNow, localDate, localTime, cleanupTime, latestSubmissionAt, summary, groups]
       properties:
         serverNow:
           type: string
@@ -190,15 +188,10 @@ components:
         localTime:
           type: string
           description: Current Asia/Colombo time in HH:mm:ss format
-        cutoffTime:
+        cleanupTime:
           type: string
-          description: Daily Asia/Colombo submission deadline
-        acceptingRequests:
-          type: boolean
+          description: Daily Asia/Colombo data cleanup time in HH:mm format
         latestSubmissionAt:
-          type: ["string", "null"]
-          format: date-time
-        cleanupAt:
           type: ["string", "null"]
           format: date-time
         summary:

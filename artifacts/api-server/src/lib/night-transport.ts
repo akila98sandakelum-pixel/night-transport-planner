@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asc, eq, max, sql } from "drizzle-orm";
+import { asc, eq, lt, max, sql } from "drizzle-orm";
 import ExcelJS from "exceljs";
 import {
   GetTransportDashboardResponse,
@@ -12,10 +12,10 @@ import {
 } from "@workspace/db";
 
 const TIME_ZONE = "Asia/Colombo";
-const CLEANUP_DELAY_MS = 15 * 60 * 60 * 1000;
+const CLEANUP_TIME = "13:00";
+const CLEANUP_TIME_MINUTES = minutesSinceMidnight(CLEANUP_TIME);
 const MAX_GROUP_SIZE = 4;
 const MAX_GROUP_WINDOW_MINUTES = 30;
-const REQUEST_CUTOFF_MINUTES = 21 * 60;
 const OVERNIGHT_WINDOW_START_MINUTES = 20 * 60 + 30;
 const OVERNIGHT_WINDOW_END_MINUTES = 7 * 60;
 const MINUTES_PER_DAY = 24 * 60;
@@ -50,11 +50,6 @@ function getLocalTime(date: Date): string {
   return `${parts.hour}:${parts.minute}`;
 }
 
-function isBeforeCutoff(date: Date): boolean {
-  const parts = getColomboParts(date);
-  return Number(parts.hour) * 60 + Number(parts.minute) < REQUEST_CUTOFF_MINUTES;
-}
-
 function minutesSinceMidnight(value: string): number {
   const [hour, minute] = value.split(":").map(Number);
   return hour * 60 + minute;
@@ -83,38 +78,40 @@ function displayTime(value: string): string {
   return `${twelveHour}:${String(minute).padStart(2, "0")} ${suffix}`;
 }
 
-async function expireIfNeededInTransaction(
+async function cleanupDailyTransportDataInTransaction(
   transaction: Parameters<Parameters<typeof db.transaction>[0]>[0],
   now: Date,
 ): Promise<boolean> {
-  const [latest] = await transaction
-    .select({ submittedAt: max(transportApplicationsTable.submittedAt) })
-    .from(transportApplicationsTable);
-  const latestAt = latest?.submittedAt;
-  if (!latestAt || latestAt.getTime() + CLEANUP_DELAY_MS > now.getTime()) {
+  const parts = getColomboParts(now);
+  const currentMinutes = Number(parts.hour) * 60 + Number(parts.minute);
+  if (currentMinutes < CLEANUP_TIME_MINUTES) {
     return false;
   }
 
-  await transaction.delete(transportApplicationsTable);
-  return true;
+  const cleanupBoundary = new Date(
+    `${getLocalDate(now)}T${CLEANUP_TIME}:00+05:30`,
+  );
+  const deleted = await transaction
+    .delete(transportApplicationsTable)
+    .where(lt(transportApplicationsTable.submittedAt, cleanupBoundary))
+    .returning({ id: transportApplicationsTable.id });
+  return deleted.length > 0;
 }
 
-export async function cleanupExpiredTransportData(): Promise<boolean> {
+export async function cleanupDailyTransportData(): Promise<boolean> {
   return db.transaction(async (transaction) => {
     await transaction.execute(
       sql`SELECT pg_advisory_xact_lock(hashtext('night_transport_planner'))`,
     );
-    return expireIfNeededInTransaction(transaction, new Date());
+    return cleanupDailyTransportDataInTransaction(transaction, new Date());
   });
 }
 
 export async function createTransportRequest(
   input: TransportRequestInput,
 ): Promise<
-  | { closed: true }
   | { conflict: true }
   | {
-      closed: false;
       applicationId: string;
       submittedAt: Date;
       applicationDate: string;
@@ -146,7 +143,7 @@ export async function createTransportRequest(
       sql`SELECT pg_advisory_xact_lock(hashtext('night_transport_planner'))`,
     );
     const submittedAt = new Date();
-    await expireIfNeededInTransaction(transaction, submittedAt);
+    await cleanupDailyTransportDataInTransaction(transaction, submittedAt);
 
     const [existing] = await transaction
       .select({
@@ -185,17 +182,12 @@ export async function createTransportRequest(
           );
       if (!requestMatches) return { conflict: true };
       return {
-        closed: false,
         applicationId: existing.id,
         submittedAt: existing.submittedAt,
         applicationDate: existing.applicationDate,
         applicationTime: existing.applicationTime,
         employerCount: existingEmployers.length,
       };
-    }
-
-    if (!isBeforeCutoff(submittedAt)) {
-      return { closed: true };
     }
 
     const applicationId = randomUUID();
@@ -221,7 +213,6 @@ export async function createTransportRequest(
     );
 
     return {
-      closed: false,
       applicationId,
       submittedAt,
       applicationDate,
@@ -239,7 +230,7 @@ export async function updateTransportEmployerStatus(
     await transaction.execute(
       sql`SELECT pg_advisory_xact_lock(hashtext('night_transport_planner'))`,
     );
-    await expireIfNeededInTransaction(transaction, new Date());
+    await cleanupDailyTransportDataInTransaction(transaction, new Date());
     const [updated] = await transaction
       .update(transportEmployersTable)
       .set({ status, updatedAt: new Date() })
@@ -358,7 +349,7 @@ function buildGroups(rows: FlatRow[]) {
 }
 
 export async function getTransportDashboard() {
-  await cleanupExpiredTransportData();
+  await cleanupDailyTransportData();
   const now = new Date();
   const [latest] = await db
     .select({ submittedAt: max(transportApplicationsTable.submittedAt) })
@@ -394,12 +385,8 @@ export async function getTransportDashboard() {
     serverNow: now.toISOString(),
     localDate: getLocalDate(now),
     localTime: `${parts.hour}:${parts.minute}:${parts.second}`,
-    cutoffTime: "21:00",
-    acceptingRequests: isBeforeCutoff(now),
+    cleanupTime: CLEANUP_TIME,
     latestSubmissionAt: latestSubmissionAt?.toISOString() ?? null,
-    cleanupAt: latestSubmissionAt
-      ? new Date(latestSubmissionAt.getTime() + CLEANUP_DELAY_MS).toISOString()
-      : null,
     summary: {
       totalEmployees: allRows.length,
       pending,
