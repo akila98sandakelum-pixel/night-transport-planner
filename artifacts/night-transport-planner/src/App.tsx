@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/reac
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
 import { useCreateTransportRequest, useExportTransportDashboard, useGetTransportDashboard, useUpdateTransportEmployerStatus, getGetTransportDashboardQueryKey, getExportTransportDashboardQueryKey } from '@workspace/api-client-react';
 import type { TransportDashboard, TransportEmployerRow, TransportRequestInput } from '@workspace/api-client-react';
-import { AlertCircle, ArrowDownToLine, ArrowRight, Check, Clock3, FileSpreadsheet, FilterX, LoaderCircle, MapPin, Moon, Plus, RefreshCw, Search, ShieldCheck, Trash2, Users, X } from 'lucide-react';
+import { AlertCircle, ArrowDownToLine, ArrowRight, Check, Clock3, FileSpreadsheet, FilterX, LayoutGrid, LoaderCircle, MapPin, Moon, Plus, RefreshCw, Search, ShieldCheck, Table2, Trash2, Users, X } from 'lucide-react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -127,7 +127,7 @@ function RequestPage() {
 function Stat({ label, value, accent, testId }: { label: string; value: number; accent?: string; testId: string }) {
   return <div className="stat-cell" data-testid={testId}><span className="stat-label">{label}</span><strong className={accent ?? ''}>{value}</strong></div>;
 }
-function StatusEditor({ row }: { row: TransportEmployerRow }) {
+function useStatusUpdater(row: TransportEmployerRow) {
   const client = useQueryClient();
   const mutation = useUpdateTransportEmployerStatus();
   const update = (status: 'pending' | 'complete') => {
@@ -136,6 +136,10 @@ function StatusEditor({ row }: { row: TransportEmployerRow }) {
       onSuccess: () => client.invalidateQueries({ queryKey: getGetTransportDashboardQueryKey() }),
     });
   };
+  return { mutation, update };
+}
+function StatusEditor({ row }: { row: TransportEmployerRow }) {
+  const { mutation, update } = useStatusUpdater(row);
   return <select
     value={row.status}
     onChange={(event) => update(event.target.value as 'pending' | 'complete')}
@@ -149,6 +153,40 @@ function StatusEditor({ row }: { row: TransportEmployerRow }) {
     <option value="complete">Complete</option>
   </select>;
 }
+function CardStatusEditor({ row }: { row: TransportEmployerRow }) {
+  const { mutation, update } = useStatusUpdater(row);
+  return <div className="card-status-toggle" role="group" aria-label={`Booking status for ${row.employerName}`} data-testid={`card-status-control-${row.employerId}`}>
+    <button type="button" className={`card-status-option pending-option ${row.status === 'pending' ? 'selected' : ''}`} aria-pressed={row.status === 'pending'} disabled={mutation.isPending} onClick={() => update('pending')}>
+      Pending
+    </button>
+    <button type="button" className={`card-status-option complete-option ${row.status === 'complete' ? 'selected' : ''}`} aria-pressed={row.status === 'complete'} disabled={mutation.isPending} onClick={() => update('complete')}>
+      {row.status === 'complete' && <Check size={13} />} Complete
+    </button>
+  </div>;
+}
+function EmployeeDetail({ label, children, fullWidth = false }: { label: string; children: ReactNode; fullWidth?: boolean }) {
+  return <div className={`employee-detail-item ${fullWidth ? 'employee-detail-full' : ''}`}>
+    <span className="employee-detail-label">{label}</span>
+    <div className="employee-detail-value">{children}</div>
+  </div>;
+}
+function EmployeeRequestCard({ row }: { row: TransportEmployerRow }) {
+  return <article className="employee-request-card" data-testid={`card-employee-${row.employerId}`}>
+    <div className="employee-card-grid">
+      <EmployeeDetail label="Application date" fullWidth><span className="employee-card-date">{shortDateLabel(row.applicationDate)}</span></EmployeeDetail>
+      <EmployeeDetail label="Application time"><span className="mono">{timeLabel(row.applicationTime)}</span></EmployeeDetail>
+      <EmployeeDetail label="Account"><span className="employee-card-account">{row.account}</span></EmployeeDetail>
+      <EmployeeDetail label="Route"><span className="employee-card-route"><MapPin size={14} />{row.route}</span></EmployeeDetail>
+      <EmployeeDetail label="Off time"><strong className="mono">{timeLabel(row.expectedOffTime)}</strong></EmployeeDetail>
+      <EmployeeDetail label="Employer name"><strong className="employee-card-name">{row.employerName}</strong></EmployeeDetail>
+      <EmployeeDetail label="Booking time"><strong className="mono employee-card-booking">{timeLabel(row.bookingTime)}</strong></EmployeeDetail>
+      <div className="employee-card-status">
+        <span className="employee-detail-label">Status</span>
+        <CardStatusEditor row={row} />
+      </div>
+    </div>
+  </article>;
+}
 function DashboardPage() {
   const dashboardQuery = useGetTransportDashboard({ query: { queryKey: getGetTransportDashboardQueryKey(), refetchInterval: 30000 } });
   const exportQuery = useExportTransportDashboard({ query: { queryKey: getExportTransportDashboardQueryKey(), enabled: false } });
@@ -156,6 +194,9 @@ function DashboardPage() {
   const [accountFilter, setAccountFilter] = useState('');
   const [routeFilter, setRouteFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [displayMode, setDisplayMode] = useState<'table' | 'cards'>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches ? 'cards' : 'table'
+  );
   const [exportError, setExportError] = useState('');
   const dashboard = dashboardQuery.data as TransportDashboard | undefined;
   const groups = dashboard?.groups ?? [];
@@ -187,6 +228,17 @@ function DashboardPage() {
       <div className="dashboard-heading">
         <div><div className="eyebrow"><span className="eyebrow-line" /> NIGHT OPERATIONS</div><h1>Night Transport</h1><p className="dashboard-subtitle">Employee requests, expected off times, and booking status.</p></div>
         <div className="dashboard-actions">
+          <button
+            type="button"
+            className="outline-button view-toggle-button"
+            onClick={() => setDisplayMode((current) => current === 'table' ? 'cards' : 'table')}
+            aria-label={`Switch to ${displayMode === 'table' ? 'card' : 'spreadsheet'} view`}
+            aria-pressed={displayMode === 'cards'}
+            data-testid="button-toggle-dashboard-view"
+          >
+            {displayMode === 'table' ? <LayoutGrid size={15} /> : <Table2 size={15} />}
+            {displayMode === 'table' ? 'Card view' : 'Table view'}
+          </button>
           <button type="button" className="outline-button" onClick={refresh} disabled={dashboardQuery.isFetching} data-testid="button-refresh-dashboard"><RefreshCw size={15} className={dashboardQuery.isFetching ? 'spin' : ''} /> Refresh</button>
           <button type="button" className="export-button" onClick={exportFile} disabled={exportQuery.isFetching} data-testid="button-export-excel">{exportQuery.isFetching ? <LoaderCircle size={16} className="spin" /> : <FileSpreadsheet size={16} />} Export Excel <ArrowDownToLine size={14} /></button>
         </div>
@@ -216,7 +268,7 @@ function DashboardPage() {
             <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} data-testid="filter-status"><option value="">All statuses</option><option value="pending">Pending</option><option value="complete">Complete</option></select>
             {activeFilters && <button type="button" className="reset-button" onClick={resetFilters} data-testid="button-reset-filters"><FilterX size={15} /> Reset</button>}
           </div>
-          {visibleRows.length > 0 ? <div className="table-scroll spreadsheet-table-wrap" role="region" aria-label="Transport request table" tabIndex={0}>
+          {visibleRows.length > 0 ? displayMode === 'table' ? <div className="table-scroll spreadsheet-table-wrap" role="region" aria-label="Transport request table" tabIndex={0}>
             <table className="employee-table spreadsheet-table" data-testid="table-transport-requests">
               <thead><tr><th scope="col">Application Date</th><th scope="col">Application Time</th><th scope="col">Account</th><th scope="col">Travel Route &amp; Destination</th><th scope="col">Expected Off Time</th><th scope="col">Employer Name</th><th scope="col">Booking Time</th><th scope="col">Status</th></tr></thead>
               {visibleGroups.map((group) => <tbody key={group.groupId} className={`group-band-color-${((group.groupNumber - 1) % 2) + 1}`} data-testid={`group-${group.groupId}`}>
@@ -243,6 +295,26 @@ function DashboardPage() {
                 </tr>)}
               </tbody>)}
             </table>
+          </div> : <div className="group-cards-list" aria-label="Transport requests by group" data-testid="group-cards-view">
+            {visibleGroups.map((group) => {
+              const colorClass = `group-band-color-${((group.groupNumber - 1) % 2) + 1}`;
+              return <section className={`ride-group-card ${colorClass}`} key={group.groupId} data-testid={`group-card-${group.groupId}`}>
+                <header className="ride-group-header">
+                  <div className="ride-group-heading">
+                    <span className="ride-group-pin"><MapPin size={20} /></span>
+                    <div><span className="group-band-number">GROUP {String(group.groupNumber).padStart(2, '0')}</span><h3>{group.route}</h3></div>
+                  </div>
+                  <div className="ride-group-summary">
+                    <div><span>EMPLOYEES</span><strong>{group.rows.length === group.employeeCount ? group.employeeCount : `${group.rows.length} / ${group.employeeCount}`}</strong></div>
+                    <div><span>OFF WINDOW</span><strong>{timeLabel(group.earliestOffTime)} – {timeLabel(group.latestOffTime)}</strong></div>
+                    <div><span>BOOK PICKME</span><strong>{timeLabel(group.bookingTime)}</strong></div>
+                  </div>
+                </header>
+                <div className="ride-employee-list">
+                  {group.rows.map((row) => <EmployeeRequestCard key={row.employerId} row={row} />)}
+                </div>
+              </section>;
+            })}
           </div> :
             <div className="empty-state" data-testid="status-schedule-empty"><span className="empty-mark"><MapPin size={22} /></span><strong>{activeFilters ? 'No matching employees' : 'No transport requests yet'}</strong><p>{activeFilters ? 'Try a different search or clear the filters to see all requests.' : 'Submitted employee requests will appear here, organised by expected off time.'}</p>{activeFilters && <button type="button" className="outline-button" onClick={resetFilters} data-testid="button-empty-reset">Clear filters</button>}</div>}
         </section>
