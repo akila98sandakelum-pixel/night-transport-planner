@@ -1,0 +1,227 @@
+Update my existing Transport Request Web App. **Do not redesign or remove the existing features, pages, UI style, or transport-request workflow unless required for this security update. Preserve all existing functionality.**
+
+## 1. User Management
+
+Create an **Admin-only User Management** section.
+
+Admin can create users with these fields:
+
+1. Employee Name
+2. Phone Number
+3. Username
+4. Temporary Password
+5. Role → `User` / `Admin`
+6. Status → `Active` / `Inactive`
+
+Do NOT require SMS OTP. I want this system to work without OTP/SMS costs.
+
+When an Admin creates a user:
+
+* Username must be unique.
+* Password must be stored securely using proper password hashing.
+* Do not store plain-text passwords.
+* Phone number should be stored as user profile information.
+* Default status can be `Active`.
+* Admin can edit user details.
+* Admin can activate/deactivate users.
+* Admin can change the user's role.
+* Admin can reset a user's password if required.
+
+## 2. Login System
+
+Add a secure login page.
+
+Users log in using:
+
+* Username
+* Password
+
+If the account status is `Inactive`, prevent login and show an appropriate message.
+
+After successful login, create a secure authenticated session.
+
+Users must NOT be able to access protected pages simply by manually entering URLs.
+
+Add proper authentication and authorization checks on the backend/server side.
+
+## 3. First Login / Temporary Password
+
+When an Admin creates a new user, the password is considered a temporary password.
+
+On the user's first login:
+
+* Force the user to create a new password.
+* After changing the password, mark the temporary password as no longer valid.
+* Never display or expose stored passwords.
+
+## 4. Role-Based Access Control
+
+There are only two roles:
+
+### Admin
+
+Admin has full access to:
+
+* Dashboard
+* Transport Requests
+* Change request Status
+* User Management
+* Create users
+* Edit users
+* Activate/Deactivate users
+* Change User/Admin role
+* Reset passwords
+
+### User
+
+User has limited access:
+
+* Login
+* View Dashboard
+* Create transport requests according to the existing app workflow
+* View their own transport requests
+* View the status of their own requests
+
+Users MUST NOT be able to:
+
+* Edit transport request status
+* Access User Management
+* Create other users
+* Change roles
+* Activate/deactivate users
+* Access Admin functions
+* View or modify other users' private information
+
+## 5. Dashboard Permissions
+
+### Admin Dashboard
+
+Admin can:
+
+* View all transport requests.
+* Edit the request Status.
+* Manage users.
+
+The existing request status system should be preserved. If the current app already has statuses, do not replace them without checking the existing implementation.
+
+### User Dashboard
+
+Users can:
+
+* View the dashboard.
+* View their own submitted requests.
+* See the current status of their requests.
+
+The User Dashboard should be **view-only for status**.
+
+Do not show Admin editing controls to normal users.
+
+IMPORTANT:
+Hiding buttons in the frontend is NOT enough. Enforce all permissions on the backend/database/API as well.
+
+## 6. Transport Request Ownership
+
+Every transport request must automatically be linked to the currently authenticated user.
+
+When a user submits a request, automatically save:
+
+* request_id
+* authenticated user_id
+* Employee Name
+* Phone Number
+* request details
+* created_at
+* current status
+
+Do NOT allow the frontend user to manually submit another user's user_id or change the request owner.
+
+Employee Name and Phone Number should come automatically from the logged-in user's account/profile.
+
+Users must only be able to view their own requests.
+
+Admins can view all requests.
+
+## 7. Security Requirements
+
+Implement proper server-side authorization.
+
+Important security rules:
+
+* Never trust role information sent from the frontend.
+* Never trust user_id sent from the frontend.
+* Get the authenticated user from the secure server-side session/token.
+* Verify permissions on every protected API/database operation.
+* Passwords must be securely hashed.
+* Prevent users from accessing Admin APIs directly.
+* Prevent inactive users from authenticating.
+* Validate all user inputs.
+* Protect against unauthorized request modification.
+* Do not expose passwords, authentication tokens, or sensitive credentials in frontend code.
+* Do not put secret API/database keys in client-side code.
+
+## 8. Admin Protection
+
+The first Admin account should be created securely during setup.
+
+Do not allow a normal User to change their own role to Admin.
+
+Only an existing Admin can create another Admin.
+
+## 9. Existing App Preservation
+
+Before making changes:
+
+1. Inspect the existing project structure.
+2. Understand the current Transport Request workflow.
+3. Identify the existing database/storage system.
+4. Reuse the existing technology where possible.
+5. Do not unnecessarily replace the existing database or frontend.
+6. Do not remove existing features.
+7. Do not change the existing UI design unnecessarily.
+
+Add the authentication and role-based access system around the existing application.
+
+## 10. Final Testing
+
+After implementation, test at least these scenarios:
+
+### Test A – Admin
+
+* Admin login
+* Open Dashboard
+* View all requests
+* Change request status
+* Create User
+* Edit User
+* Activate/Deactivate User
+* Create another Admin
+
+### Test B – User
+
+* User login
+* View Dashboard
+* Create transport request
+* View own request
+* View request status
+* Confirm status cannot be edited
+* Confirm User Management is inaccessible
+
+### Test C – Security
+
+* Try opening Admin pages directly as User → must be denied.
+* Try calling Admin APIs as User → must be denied.
+* Try viewing another user's request → must be denied.
+* Try changing another user's request → must be denied.
+* Try logging in with an Inactive account → must be denied.
+* Try changing User role to Admin from the browser/frontend → must be denied.
+
+After completing the implementation, explain:
+
+1. What files/components were changed.
+2. What authentication method was implemented.
+3. How Admin/User permissions are enforced.
+4. How passwords are protected.
+5. How transport requests are linked to the authenticated user.
+6. What environment variables or setup steps are required.
+
+**Most important:** Keep my existing Transport Request App design and workflow. This task is primarily to add secure Login, User Management, Admin/User roles, Dashboard permissions, and request ownership.
