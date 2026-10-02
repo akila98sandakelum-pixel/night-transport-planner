@@ -58,7 +58,7 @@ paths:
         "400":
           description: Invalid request data
         "403":
-          description: The 8:30 PM Sri Lanka cutoff has passed
+          description: The 9:00 PM Sri Lanka cutoff has passed
         "409":
           description: The idempotency key was already used for different request details
   /transport/employers/{employerId}/status:

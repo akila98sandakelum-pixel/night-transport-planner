@@ -120,45 +120,29 @@
 .filters-panel select { height: 36px; min-width: 133px; border: 1px solid #d6d8d1; border-radius: 4px; padding: 0 25px 0 9px; font-size: 10px; }
 .reset-button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; border: 0; background: transparent; color: #567267; font-size: 10px; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .reset-button:hover { color: #ae6e26; }
-.groups-list { display: flex; flex-direction: column; gap: 14px; }
-.group-card { overflow: hidden; border: 1px solid #dcded7; border-radius: 7px; background: #fbfaf6; }
-.group-card.group-odd { border-color: #d1dfe6; background: #f1f6f8; }
-.group-card.group-even { border-color: #deded7; background: #f7f7f2; }
-.group-head { min-height: 73px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 13px 17px; background: #f4f3ed; border-bottom: 1px solid #e2e3dc; }
-.group-odd .group-head { background: #e7f0f4; }
-.group-even .group-head { background: #efefe9; }
-.group-route { display: flex; align-items: center; gap: 11px; min-width: 190px; }
-.route-marker { width: 34px; height: 34px; display: grid; place-items: center; flex: none; border-radius: 6px; background: #e2ece5; color: #35745e; }
-.group-overline { display: block; color: #8a938d; font: 500 8px var(--app-font-mono); letter-spacing: .11em; }
-.group-route h3 { margin: 4px 0 0; font: 700 15px var(--app-font-serif); color: #30444b; }
-.group-metrics { display: flex; align-items: center; gap: clamp(17px, 4vw, 48px); }
-.group-metrics > div { display: flex; flex-direction: column; gap: 5px; }
-.group-metrics > div > span { color: #89918b; font: 500 8px var(--app-font-mono); letter-spacing: .08em; }
-.group-metrics strong { color: #31464e; font-size: 11px; font-weight: 600; white-space: nowrap; }
-.group-metrics .booking-time strong { color: #9a6b22; font-size: 13px; }
-.group-metrics i { color: #9ba39e; font-style: normal; }
-.table-scroll { width: 100%; overflow-x: auto; }
-.employee-table { width: 100%; border-collapse: collapse; text-align: left; }
-.employee-table th { height: 34px; padding: 0 11px; background: #faf9f5; color: #85908a; font: 500 8px var(--app-font-mono); letter-spacing: .06em; white-space: nowrap; }
-.employee-table th:first-child,.employee-table td:first-child { padding-left: 17px; }
-.employee-table td { height: 55px; padding: 7px 11px; border-top: 1px solid #eeede7; color: #55635f; font-size: 10px; white-space: nowrap; }
-.group-odd .employee-table td { background: #f1f6f8; }
-.group-even .employee-table td { background: #f7f7f2; }
-.employee-name { display: block; color: #2c4147; font-size: 11px; font-weight: 700; }
+.table-scroll { width: 100%; overflow-x: auto; border: 1px solid #cdd9dd; border-radius: 5px; background: #fff; }
+.employee-table { width: 100%; min-width: 1000px; border-collapse: collapse; text-align: left; }
+.employee-table th { height: 36px; padding: 0 10px; border-right: 1px solid rgba(255,255,255,.13); background: #243d4b; color: #f7faf9; font: 600 10px var(--app-font-sans); white-space: nowrap; }
+.employee-table th:first-child,.employee-table td:first-child { padding-left: 13px; }
+.employee-table th:last-child,.employee-table td:last-child { border-right: 0; }
+.employee-table td { height: 42px; padding: 6px 10px; border-top: 1px solid #d8e2e5; border-right: 1px solid #e4ebed; color: #405158; font-size: 10px; white-space: nowrap; }
+.employee-table tbody tr:nth-child(odd) td { background: #e8f3f6; }
+.employee-table tbody tr:nth-child(even) td { background: #fbfcfc; }
+.employee-table tbody tr:hover td { background: #f5f0df; }
+.employee-name { display: block; color: #2c4147; font-size: 10px; font-weight: 700; }
 .account-tag { display: inline-block; padding: 4px 7px; border-radius: 3px; color: #586d65; background: #eff0e9; font-size: 9px; font-weight: 600; }
-.route-cell { display: flex; align-items: center; gap: 5px; color: #687974; font-size: 9px; }
+.route-cell { display: flex; align-items: center; color: #52636a; font-size: 10px; }
 .route-cell svg { color: #7f9d8c; }
-.cell-time { color: #304c50 !important; font-size: 11px !important; font-weight: 600; }
+.cell-time { color: #304c50 !important; font-size: 10px !important; font-weight: 600; }
 .submitted-cell { display: flex; flex-direction: column; gap: 3px; color: #566763; font-size: 9px; }
-.submitted-date { color: #949b97; font-size: 8px; }
+.submitted-date { color: #52636a; font-size: 10px; }
 .application-id { display: block; max-width: 110px; overflow: hidden; text-overflow: ellipsis; color: #818a85; font-size: 9px; }
 .cell-booking { color: #966b2b !important; font-size: 10px !important; font-weight: 600; }
-.status-control { display: inline-flex; padding: 2px; background: #eeeee8; border-radius: 5px; gap: 2px; }
-.status-option { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 25px; padding: 0 7px; border: 0; border-radius: 3px; background: transparent; color: #818984; font: 600 9px var(--app-font-sans); cursor: pointer; white-space: nowrap; }
-.status-option:hover:not(:disabled) { background: #fffefa; color: #405751; }
-.status-option.is-pending { background: #f9e5e2; color: #a12b2b; }
-.status-option.is-complete { background: #dfece2; color: #317052; }
-.status-option:disabled { opacity: .65; cursor: wait; }
+.status-select { height: 25px; max-width: 100%; padding: 0 7px; border: 0; border-radius: 3px; font: 600 9px var(--app-font-sans); cursor: pointer; }
+.status-select.is-pending { background: #f9e5e2; color: #a12b2b; }
+.status-select.is-complete { background: #dfece2; color: #317052; }
+.status-select:focus-visible { outline: 2px solid #377e68; outline-offset: 1px; }
+.status-select:disabled { opacity: .65; cursor: wait; }
 .mobile-application { display: none; }
 .empty-state { display: flex; flex-direction: column; align-items: center; min-height: 235px; justify-content: center; border: 1px dashed #cdd2c9; border-radius: 7px; background: #f8f7f1; text-align: center; padding: 24px; }
 .empty-mark { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 50%; color: #4c7d69; background: #e6eee6; margin-bottom: 13px; }
@@ -180,20 +164,7 @@
   .filters-panel { flex-wrap: wrap; }
   .search-control { flex-basis: 100%; }
   .filters-panel select { flex: 1; }
-  .group-head { align-items: flex-start; flex-direction: column; gap: 13px; }
-  .group-metrics { width: 100%; justify-content: space-between; padding-left: 45px; }
-  .table-scroll { overflow: visible; }
-  .employee-table,.employee-table tbody,.employee-table tr,.employee-table td { display: block; width: 100%; }
-  .employee-table thead { display: none; }
-  .employee-table tbody { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 14px; padding: 3px 14px 10px; }
-  .employee-table tr { display: grid; grid-template-columns: 1fr 1fr; grid-column: span 2; border-top: 1px solid #eeede7; padding: 8px 0; }
-  .employee-table td { display: flex; flex-direction: column; justify-content: center; min-height: 47px; height: auto; padding: 5px 8px !important; border: 0; white-space: normal; }
-  .employee-table td::before { content: attr(data-label); color: #929a95; font: 500 8px var(--app-font-mono); letter-spacing: .07em; text-transform: uppercase; margin-bottom: 4px; }
-  .employee-table td:first-child { grid-column: span 2; }
-  .employee-name { font-size: 12px; }
-  .mobile-application { display: block; margin-top: 3px; color: #8c9690; font-size: 9px; }
-  .route-cell { font-size: 10px; }
-  .status-control { align-self: flex-start; }
+  .employee-table { min-width: 1000px; }
 }
 @media (max-width: 640px) {
   .topbar { height: 62px; padding: 0 16px; }
@@ -239,13 +210,6 @@
   .filters-panel select { min-width: calc(50% - 5px); flex: 1 1 calc(50% - 5px); font-size: 10px; }
   .search-control { flex-basis: 100%; }
   .reset-button { margin-left: auto; }
-  .group-head { padding: 12px; }
-  .group-metrics { gap: 8px; padding-left: 0; }
-  .group-metrics > div > span { font-size: 7px; }
-  .group-metrics strong { font-size: 9px; }
-  .group-metrics .booking-time strong { font-size: 11px; }
-  .employee-table tbody { grid-template-columns: 1fr; padding: 0 12px 8px; }
-  .employee-table tr { grid-column: span 1; }
-  .employee-table td { min-height: 42px; }
+  .employee-table { min-width: 1000px; }
   .dashboard-footer { flex-direction: column; gap: 7px; font-size: 8px; line-height: 1.5; }
 }

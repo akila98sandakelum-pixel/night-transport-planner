@@ -15,6 +15,7 @@ const TIME_ZONE = "Asia/Colombo";
 const CLEANUP_DELAY_MS = 15 * 60 * 60 * 1000;
 const MAX_GROUP_SIZE = 4;
 const MAX_GROUP_WINDOW_MINUTES = 30;
+const REQUEST_CUTOFF_MINUTES = 21 * 60;
 const OVERNIGHT_WINDOW_START_MINUTES = 20 * 60 + 30;
 const OVERNIGHT_WINDOW_END_MINUTES = 7 * 60;
 const MINUTES_PER_DAY = 24 * 60;
@@ -51,7 +52,7 @@ function getLocalTime(date: Date): string {
 
 function isBeforeCutoff(date: Date): boolean {
   const parts = getColomboParts(date);
-  return Number(parts.hour) * 60 + Number(parts.minute) < 20 * 60 + 30;
+  return Number(parts.hour) * 60 + Number(parts.minute) < REQUEST_CUTOFF_MINUTES;
 }
 
 function minutesSinceMidnight(value: string): number {
@@ -393,7 +394,7 @@ export async function getTransportDashboard() {
     serverNow: now.toISOString(),
     localDate: getLocalDate(now),
     localTime: `${parts.hour}:${parts.minute}:${parts.second}`,
-    cutoffTime: "20:30",
+    cutoffTime: "21:00",
     acceptingRequests: isBeforeCutoff(now),
     latestSubmissionAt: latestSubmissionAt?.toISOString() ?? null,
     cleanupAt: latestSubmissionAt

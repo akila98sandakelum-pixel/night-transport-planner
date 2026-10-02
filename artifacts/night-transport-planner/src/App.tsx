@@ -3,7 +3,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from 'wouter';
 import { useCreateTransportRequest, useExportTransportDashboard, useGetTransportDashboard, useUpdateTransportEmployerStatus, getGetTransportDashboardQueryKey, getExportTransportDashboardQueryKey } from '@workspace/api-client-react';
-import type { TransportDashboard, TransportEmployerRow, TransportGroup, TransportRequestInput } from '@workspace/api-client-react';
+import type { TransportDashboard, TransportEmployerRow, TransportRequestInput } from '@workspace/api-client-react';
 import { AlertCircle, ArrowDownToLine, ArrowRight, Check, Clock3, FileSpreadsheet, FilterX, LoaderCircle, MapPin, Moon, Plus, RefreshCw, Search, ShieldCheck, Trash2, Users, X } from 'lucide-react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -26,7 +26,7 @@ function dateLabel(date: string) {
 }
 function shortDateLabel(date: string) {
   const parsed = new Date(`${date}T12:00:00+05:30`);
-  return Number.isNaN(parsed.getTime()) ? date : new Intl.DateTimeFormat('en-LK', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Colombo' }).format(parsed);
+  return Number.isNaN(parsed.getTime()) ? date : new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Colombo' }).format(parsed);
 }
 function errorText(error: unknown) {
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
@@ -92,13 +92,13 @@ function RequestPage() {
       <section className="request-intro">
         <div className="eyebrow"><span className="eyebrow-line" /> AFTER-HOURS PICKME COORDINATION</div>
         <h1>Night Transport<br /><span>Request</span></h1>
-        <p className="intro-subtitle">Submit your transport requirement before 8:30 PM.</p>
+        <p className="intro-subtitle">Submit your transport requirement before 9:00 PM.</p>
         <div className="intro-note"><ShieldCheck size={15} /><span>Requests are grouped by route to arrange shared rides.</span></div>
       </section>
       <section className="request-card" aria-labelledby="request-heading">
         <div className="card-head">
           <div><span className="section-kicker">EMPLOYEE REQUEST</span><h2 id="request-heading">Transport details</h2></div>
-          <span className="deadline-badge"><Clock3 size={14} /> DAILY CUTOFF <b>8:30 PM</b></span>
+          <span className="deadline-badge"><Clock3 size={14} /> DAILY CUTOFF <b>9:00 PM</b></span>
         </div>
         {dashboardQuery.isLoading && <div className="inline-alert" role="status" data-testid="status-service-loading"><LoaderCircle className="spin" size={17} /> Checking request availability…</div>}
         {dashboardQuery.isError && <div className="inline-alert alert-warn" role="alert" data-testid="status-service-error"><AlertCircle size={17} /> Availability could not be confirmed. Try refreshing the page or check with your planner.</div>}
@@ -136,10 +136,18 @@ function StatusEditor({ row }: { row: TransportEmployerRow }) {
       onSuccess: () => client.invalidateQueries({ queryKey: getGetTransportDashboardQueryKey() }),
     });
   };
-  return <div className="status-control" aria-label={`Status for ${row.employerName}`} data-testid={`status-control-${row.employerId}`}>
-    <button type="button" onClick={() => update('pending')} disabled={mutation.isPending} aria-pressed={row.status === 'pending'} className={`status-option ${row.status === 'pending' ? 'is-pending' : ''}`} data-testid={`button-status-pending-${row.employerId}`}>Pending</button>
-    <button type="button" onClick={() => update('complete')} disabled={mutation.isPending} aria-pressed={row.status === 'complete'} className={`status-option ${row.status === 'complete' ? 'is-complete' : ''}`} data-testid={`button-status-complete-${row.employerId}`}>{mutation.isPending ? <LoaderCircle size={12} className="spin" /> : <Check size={12} />} Complete</button>
-  </div>;
+  return <select
+    value={row.status}
+    onChange={(event) => update(event.target.value as 'pending' | 'complete')}
+    disabled={mutation.isPending}
+    aria-label={`Booking status for ${row.employerName}`}
+    title={`Change booking status for ${row.employerName}`}
+    className={`status-select ${row.status === 'pending' ? 'is-pending' : 'is-complete'}`}
+    data-testid={`status-control-${row.employerId}`}
+  >
+    <option value="pending">Pending</option>
+    <option value="complete">Complete</option>
+  </select>;
 }
 function DashboardPage() {
   const dashboardQuery = useGetTransportDashboard({ query: { queryKey: getGetTransportDashboardQueryKey(), refetchInterval: 30000 } });
@@ -158,6 +166,16 @@ function DashboardPage() {
       (!accountFilter || row.account === accountFilter) && (!routeFilter || row.route === routeFilter) && (!statusFilter || row.status === statusFilter)
     ) })).filter((g) => g.rows.length > 0);
   }, [groups, search, accountFilter, routeFilter, statusFilter]);
+  const visibleRows = useMemo(() => visibleGroups
+    .flatMap((group) => group.rows)
+    .sort((left, right) =>
+      left.expectedOffTime.localeCompare(right.expectedOffTime) ||
+      left.applicationDate.localeCompare(right.applicationDate) ||
+      left.applicationTime.localeCompare(right.applicationTime) ||
+      left.route.localeCompare(right.route) ||
+      left.employerName.localeCompare(right.employerName) ||
+      left.employerId.localeCompare(right.employerId)
+    ), [visibleGroups]);
   const activeFilters = !!(search || accountFilter || routeFilter || statusFilter);
   const resetFilters = () => { setSearch(''); setAccountFilter(''); setRouteFilter(''); setStatusFilter(''); };
   const exportFile = async () => {
@@ -176,7 +194,7 @@ function DashboardPage() {
     <TopBar active="dashboard" />
     <main className="dashboard-main panel-enter">
       <div className="dashboard-heading">
-        <div><div className="eyebrow"><span className="eyebrow-line" /> NIGHT OPERATIONS</div><h1>Night Transport Dashboard</h1><p className="dashboard-subtitle">Active requests, arranged into route-ready groups.</p></div>
+        <div><div className="eyebrow"><span className="eyebrow-line" /> NIGHT OPERATIONS</div><h1>Night Transport</h1><p className="dashboard-subtitle">Employee requests, expected off times, and booking status.</p></div>
         <div className="dashboard-actions">
           <button type="button" className="outline-button" onClick={refresh} disabled={dashboardQuery.isFetching} data-testid="button-refresh-dashboard"><RefreshCw size={15} className={dashboardQuery.isFetching ? 'spin' : ''} /> Refresh</button>
           <button type="button" className="export-button" onClick={exportFile} disabled={exportQuery.isFetching} data-testid="button-export-excel">{exportQuery.isFetching ? <LoaderCircle size={16} className="spin" /> : <FileSpreadsheet size={16} />} Export Excel <ArrowDownToLine size={14} /></button>
@@ -199,7 +217,7 @@ function DashboardPage() {
           <Stat label="TRANSPORT GROUPS" value={dashboard.summary.transportGroups} accent="stat-groups" testId="stat-groups" />
         </section>
         <section className="schedule-section">
-          <div className="schedule-title-row"><div><span className="section-kicker">LIVE SCHEDULE</span><h2>Route groups <span className="group-total mono" data-testid="text-group-count">{dashboard.summary.transportGroups}</span></h2></div><div className="updated-indicator" data-testid="text-latest-submission"><span className="update-dot" />{dashboard.latestSubmissionAt ? `Latest request ${new Date(dashboard.latestSubmissionAt).toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Colombo' })}` : 'No submissions yet'}</div></div>
+          <div className="schedule-title-row"><div><span className="section-kicker">LIVE SCHEDULE</span><h2>Employee requests <span className="group-total mono" data-testid="text-request-count">{visibleRows.length}</span></h2></div><div className="updated-indicator" data-testid="text-latest-submission"><span className="update-dot" />{dashboard.latestSubmissionAt ? `Latest request ${new Date(dashboard.latestSubmissionAt).toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Colombo' })}` : 'No submissions yet'}</div></div>
           <div className="filters-panel">
             <div className="search-control"><Search size={17} /><input type="search" placeholder="Search employee, account or ID" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search schedule" data-testid="input-search" /></div>
             <select aria-label="Filter by account" value={accountFilter} onChange={(e) => setAccountFilter(e.target.value)} data-testid="filter-account"><option value="">All accounts</option>{accounts.map((a) => <option key={a}>{a}</option>)}</select>
@@ -207,40 +225,27 @@ function DashboardPage() {
             <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} data-testid="filter-status"><option value="">All statuses</option><option value="pending">Pending</option><option value="complete">Complete</option></select>
             {activeFilters && <button type="button" className="reset-button" onClick={resetFilters} data-testid="button-reset-filters"><FilterX size={15} /> Reset</button>}
           </div>
-          {visibleGroups.length > 0 ? <div className="groups-list">{visibleGroups.map((group) => <GroupCard key={group.groupId} group={group} />)}</div> :
-            <div className="empty-state" data-testid="status-schedule-empty"><span className="empty-mark"><MapPin size={22} /></span><strong>{activeFilters ? 'No matching employees' : 'No transport requests yet'}</strong><p>{activeFilters ? 'Try a different search or clear the filters to see all route groups.' : 'Submitted employee requests will appear here, organised by route.'}</p>{activeFilters && <button type="button" className="outline-button" onClick={resetFilters} data-testid="button-empty-reset">Clear filters</button>}</div>}
+          {visibleRows.length > 0 ? <div className="table-scroll spreadsheet-table-wrap" role="region" aria-label="Transport request table" tabIndex={0}>
+            <table className="employee-table spreadsheet-table" data-testid="table-transport-requests">
+              <thead><tr><th scope="col">Application Date</th><th scope="col">Application Time</th><th scope="col">Account</th><th scope="col">Travel Route &amp; Destination</th><th scope="col">Expected Off Time</th><th scope="col">Employer Name</th><th scope="col">Booking Time</th><th scope="col">Status</th></tr></thead>
+              <tbody>{visibleRows.map((row) => <tr key={row.employerId} data-testid={`row-employee-${row.employerId}`}>
+                <td data-label="Application date"><span className="submitted-date">{shortDateLabel(row.applicationDate)}</span></td>
+                <td data-label="Application time" className="mono">{timeLabel(row.applicationTime)}</td>
+                <td data-label="Account"><span className="account-tag">{row.account}</span></td>
+                <td data-label="Travel route and destination"><span className="route-cell">{row.route}</span></td>
+                <td data-label="Expected off time" className="mono cell-time">{timeLabel(row.expectedOffTime)}</td>
+                <td data-label="Employer name"><span className="employee-name">{row.employerName}</span></td>
+                <td data-label="Booking time" className="mono cell-booking">{timeLabel(row.bookingTime)}</td>
+                <td data-label="Status"><StatusEditor row={row} /></td>
+              </tr>)}</tbody>
+            </table>
+          </div> :
+            <div className="empty-state" data-testid="status-schedule-empty"><span className="empty-mark"><MapPin size={22} /></span><strong>{activeFilters ? 'No matching employees' : 'No transport requests yet'}</strong><p>{activeFilters ? 'Try a different search or clear the filters to see all requests.' : 'Submitted employee requests will appear here, organised by expected off time.'}</p>{activeFilters && <button type="button" className="outline-button" onClick={resetFilters} data-testid="button-empty-reset">Clear filters</button>}</div>}
         </section>
         <footer className="dashboard-footer"><span>Schedule refreshes automatically every 30 seconds.</span><span>{dashboard.cleanupAt ? `Daily cleanup ${new Date(dashboard.cleanupAt).toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Colombo' })}` : 'Times are calculated in Asia/Colombo'}</span></footer>
       </>}
     </main>
   </div>;
-}
-function GroupCard({ group }: { group: TransportGroup & { rows: TransportEmployerRow[] } }) {
-  return <article className={`group-card ${group.groupNumber % 2 === 0 ? 'group-even' : 'group-odd'}`} data-testid={`card-group-${group.groupId}`}>
-    <div className="group-head">
-      <div className="group-route"><span className="route-marker"><MapPin size={17} /></span><div><span className="group-overline">GROUP {String(group.groupNumber).padStart(2, '0')}</span><h3 data-testid={`text-group-route-${group.groupId}`}>{group.route}</h3></div></div>
-      <div className="group-metrics">
-        <div><span>EMPLOYEES</span><strong className="mono" data-testid={`text-group-size-${group.groupId}`}>{group.employeeCount}</strong></div>
-        <div><span>OFF WINDOW</span><strong className="mono">{timeLabel(group.earliestOffTime)} <i>—</i> {timeLabel(group.latestOffTime)}</strong></div>
-        <div className="booking-time"><span>BOOK PICKME</span><strong className="mono" data-testid={`text-booking-time-${group.groupId}`}>{timeLabel(group.bookingTime)}</strong></div>
-      </div>
-    </div>
-    <div className="table-scroll">
-      <table className="employee-table">
-        <thead><tr><th>APPLICATION DATE</th><th>APPLICATION TIME</th><th>ACCOUNT</th><th>TRAVEL ROUTE &amp; DESTINATION</th><th>EXPECTED OFF TIME</th><th>EMPLOYER NAME</th><th>BOOKING TIME</th><th>STATUS</th></tr></thead>
-        <tbody>{group.rows.map((row) => <tr key={row.employerId} data-testid={`row-employee-${row.employerId}`}>
-          <td data-label="Application date"><span className="submitted-date">{shortDateLabel(row.applicationDate)}</span></td>
-          <td data-label="Application time" className="mono">{timeLabel(row.applicationTime)}</td>
-          <td data-label="Account"><span className="account-tag">{row.account}</span></td>
-          <td data-label="Route"><span className="route-cell"><MapPin size={13} />{row.route}</span></td>
-          <td data-label="Off time" className="mono cell-time">{timeLabel(row.expectedOffTime)}</td>
-          <td data-label="Employer name"><span className="employee-name">{row.employerName}</span></td>
-          <td data-label="Booking time" className="mono cell-booking">{timeLabel(row.bookingTime)}</td>
-          <td data-label="Status"><StatusEditor row={row} /></td>
-        </tr>)}</tbody>
-      </table>
-    </div>
-  </article>;
 }
 function DashboardLoading() {
   return <div className="loading-dashboard" role="status" data-testid="status-dashboard-loading"><div className="skeleton schedule-skeleton" /><div className="skeleton stats-skeleton" /><div className="skeleton group-skeleton" /><div className="loading-caption"><LoaderCircle size={15} className="spin" /> Loading live transport schedule…</div></div>;

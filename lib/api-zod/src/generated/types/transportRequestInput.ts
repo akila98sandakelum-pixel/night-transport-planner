@@ -17,7 +17,7 @@ export interface TransportRequestInput {
      */
   employers: string[];
   /**
-     * Local wall-clock time in 24-hour HH:mm format
+     * Local wall-clock time in 24-hour HH:mm format, in 5-minute intervals from 20:30 through 07:00 the following day (inclusive)
      * @pattern ^([01]\d|2[0-3]):[0-5]\d$
      */
   expectedOffTime: string;
