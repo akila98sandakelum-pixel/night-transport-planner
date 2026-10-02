@@ -220,7 +220,7 @@ function DashboardPage() {
             <table className="employee-table spreadsheet-table" data-testid="table-transport-requests">
               <thead><tr><th scope="col">Application Date</th><th scope="col">Application Time</th><th scope="col">Account</th><th scope="col">Travel Route &amp; Destination</th><th scope="col">Expected Off Time</th><th scope="col">Employer Name</th><th scope="col">Booking Time</th><th scope="col">Status</th></tr></thead>
               {visibleGroups.map((group) => <tbody key={group.groupId} data-testid={`group-${group.groupId}`}>
-                <tr className="group-band-row" data-testid={`row-group-${group.groupId}`}>
+                <tr className={`group-band-row group-band-color-${((group.groupNumber - 1) % 4) + 1}`} data-testid={`row-group-${group.groupId}`}>
                   <th scope="rowgroup" colSpan={8}>
                     <div className="group-band-content">
                       <span className="group-band-number">GROUP {String(group.groupNumber).padStart(2, '0')}</span>

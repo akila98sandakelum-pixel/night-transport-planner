@@ -129,12 +129,16 @@
 .employee-table tbody tr:nth-child(odd) td { background: #e8f3f6; }
 .employee-table tbody tr:nth-child(even) td { background: #fbfcfc; }
 .employee-table tbody tr:hover td { background: #f5f0df; }
-.employee-table .group-band-row th { height: 34px; padding: 5px 13px; border-top: 2px solid #c4d4ca; border-right: 0; background: #e4ede7; color: #34584b; }
+.employee-table .group-band-row th { height: 34px; padding: 5px 13px; border-top: 2px solid var(--group-band-border); border-right: 0; background: var(--group-band-bg); color: var(--group-band-strong); }
+.group-band-color-1 { --group-band-bg: #e4ede7; --group-band-border: #b9cec1; --group-band-strong: #34584b; --group-band-route: #2d4840; --group-band-muted: #64756c; --group-band-booking: #74551b; }
+.group-band-color-2 { --group-band-bg: #e6eff5; --group-band-border: #bad0df; --group-band-strong: #31566f; --group-band-route: #2f4f61; --group-band-muted: #607684; --group-band-booking: #75551d; }
+.group-band-color-3 { --group-band-bg: #f0ecf7; --group-band-border: #d0c3e5; --group-band-strong: #57466d; --group-band-route: #473c5c; --group-band-muted: #706681; --group-band-booking: #76551d; }
+.group-band-color-4 { --group-band-bg: #f5efe2; --group-band-border: #dfcfad; --group-band-strong: #70552d; --group-band-route: #5b4b34; --group-band-muted: #7a6a52; --group-band-booking: #74501c; }
 .group-band-content { display: flex; align-items: center; gap: 6px 18px; min-height: 24px; flex-wrap: wrap; }
-.group-band-number { color: #386a57; font: 600 9px var(--app-font-mono); letter-spacing: .08em; }
-.group-band-route { color: #2d4840; font-size: 10px; font-weight: 700; }
-.group-band-members,.group-band-time { color: #64756c; font: 500 9px var(--app-font-sans); }
-.group-band-booking { margin-left: auto; color: #966b2b; font: 600 9px var(--app-font-mono); }
+.group-band-number { color: var(--group-band-strong); font: 600 9px var(--app-font-mono); letter-spacing: .08em; }
+.group-band-route { color: var(--group-band-route); font-size: 10px; font-weight: 700; }
+.group-band-members,.group-band-time { color: var(--group-band-muted); font: 500 9px var(--app-font-sans); }
+.group-band-booking { margin-left: auto; color: var(--group-band-booking); font: 600 9px var(--app-font-mono); }
 .employee-name { display: block; color: #2c4147; font-size: 10px; font-weight: 700; }
 .account-tag { display: inline-block; padding: 4px 7px; border-radius: 3px; color: #586d65; background: #eff0e9; font-size: 9px; font-weight: 600; }
 .route-cell { display: flex; align-items: center; color: #52636a; font-size: 10px; }
