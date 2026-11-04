@@ -51,7 +51,7 @@ export const GetTransportDashboardResponse = zod.object({
   "applicationTime": zod.string(),
   "account": zod.enum(['BEL', 'Inqube RM', 'Singer', 'Uniliver', 'Dialog']),
   "route": zod.enum(['Colombo Road', 'Minuwangoda Road', 'Negombo Road', 'Gampaha Road']),
-  "expectedOffTime": zod.string().describe('Local wall-clock time in 24-hour HH:mm format, in 5-minute intervals from 20:30 through 07:00 the following day (inclusive)'),
+  "expectedOffTime": zod.string().describe('Local wall-clock time in 24-hour HH:mm format, in 5-minute intervals from 20:00 through 07:00 the following day (inclusive)'),
   "employerName": zod.string(),
   "bookingTime": zod.string(),
   "status": zod.enum(['pending', 'complete'])
@@ -72,7 +72,7 @@ export const CreateTransportRequestBody = zod.object({
   "idempotencyKey": zod.string().uuid(),
   "account": zod.enum(['BEL', 'Inqube RM', 'Singer', 'Uniliver', 'Dialog']),
   "employers": zod.array(zod.string().min(1)).min(1),
-  "expectedOffTime": zod.string().regex(createTransportRequestBodyExpectedOffTimeRegExp).describe('Local wall-clock time in 24-hour HH:mm format, in 5-minute intervals from 20:30 through 07:00 the following day (inclusive)'),
+  "expectedOffTime": zod.string().regex(createTransportRequestBodyExpectedOffTimeRegExp).describe('Local wall-clock time in 24-hour HH:mm format, in 5-minute intervals from 20:00 through 07:00 the following day (inclusive)'),
   "route": zod.enum(['Colombo Road', 'Minuwangoda Road', 'Negombo Road', 'Gampaha Road'])
 })
 

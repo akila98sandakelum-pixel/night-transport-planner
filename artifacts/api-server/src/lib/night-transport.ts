@@ -16,7 +16,7 @@ const CLEANUP_TIME = "13:00";
 const CLEANUP_TIME_MINUTES = minutesSinceMidnight(CLEANUP_TIME);
 const MAX_GROUP_SIZE = 4;
 const MAX_GROUP_WINDOW_MINUTES = 30;
-const OVERNIGHT_WINDOW_START_MINUTES = 20 * 60 + 30;
+const OVERNIGHT_WINDOW_START_MINUTES = 20 * 60;
 const OVERNIGHT_WINDOW_END_MINUTES = 7 * 60;
 const MINUTES_PER_DAY = 24 * 60;
 
@@ -121,7 +121,7 @@ export async function createTransportRequest(
 > {
   if (!isValidExpectedOffTime(input.expectedOffTime)) {
     throw new Error(
-      "Expected off time must be between 8:30 PM and 7:00 AM in 5-minute intervals.",
+      "Expected off time must be between 8:00 PM and 7:00 AM in 5-minute intervals.",
     );
   }
 
