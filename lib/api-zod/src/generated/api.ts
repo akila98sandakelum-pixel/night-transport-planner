@@ -31,16 +31,16 @@ export const GetTransportDashboardResponse = zod.object({
   "cleanupTime": zod.string().describe('Daily Asia/Colombo data cleanup time in HH:mm format'),
   "latestSubmissionAt": zod.coerce.date().nullable(),
   "summary": zod.object({
-  "totalEmployees": zod.number().int(),
-  "pending": zod.number().int(),
-  "completed": zod.number().int(),
-  "transportGroups": zod.number().int()
+  "totalEmployees": zod.int(),
+  "pending": zod.int(),
+  "completed": zod.int(),
+  "transportGroups": zod.int()
 }),
   "groups": zod.array(zod.object({
   "groupId": zod.string(),
-  "groupNumber": zod.number().int(),
+  "groupNumber": zod.int(),
   "route": zod.enum(['Colombo Road', 'Minuwangoda Road', 'Negombo Road', 'Gampaha Road']),
-  "employeeCount": zod.number().int(),
+  "employeeCount": zod.int(),
   "earliestOffTime": zod.string(),
   "latestOffTime": zod.string(),
   "bookingTime": zod.string(),
@@ -69,7 +69,7 @@ export const createTransportRequestBodyExpectedOffTimeRegExp = new RegExp('^([01
 
 
 export const CreateTransportRequestBody = zod.object({
-  "idempotencyKey": zod.string().uuid(),
+  "idempotencyKey": zod.uuid(),
   "account": zod.enum(['BEL', 'Inqube RM', 'Singer', 'Uniliver', 'Dialog']),
   "employers": zod.array(zod.string().min(1)).min(1),
   "expectedOffTime": zod.string().regex(createTransportRequestBodyExpectedOffTimeRegExp).describe('Local wall-clock time in 24-hour HH:mm format, in 5-minute intervals from 20:00 through 07:00 the following day (inclusive)'),
@@ -84,7 +84,7 @@ export const CreateTransportRequestResponse = zod.object({
   "submittedAt": zod.coerce.date(),
   "applicationDate": zod.string().regex(createTransportRequestResponseApplicationDateRegExp),
   "applicationTime": zod.string().describe('Asia/Colombo local time in HH:mm format'),
-  "employerCount": zod.number().int()
+  "employerCount": zod.int()
 })
 
 
