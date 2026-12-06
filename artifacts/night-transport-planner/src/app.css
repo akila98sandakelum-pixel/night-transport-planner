@@ -142,10 +142,10 @@
 .ride-group-pin { width: 42px; height: 42px; display: grid; place-items: center; flex: none; border-radius: 8px; color: var(--group-band-strong); background: rgba(255,255,255,.45); }
 .ride-group-heading .group-band-number { display: block; margin-bottom: 4px; }
 .ride-group-heading h3 { margin: 0; color: #30434a; font: 700 17px/1.15 var(--app-font-serif); }
-.ride-group-summary { display: grid; grid-template-columns: .8fr 1.55fr .95fr; gap: 14px; flex: 1; min-width: 0; }
-.ride-group-summary > div { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.ride-group-summary > div > span { color: #7c8984; font: 500 8px var(--app-font-mono); letter-spacing: .08em; white-space: nowrap; }
-.ride-group-summary strong { color: #3c4c50; font: 600 11px var(--app-font-mono); white-space: nowrap; }
+.ride-group-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; flex: 1; min-width: 0; align-items: start; }
+.ride-group-summary > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ride-group-summary > div > span { color: #7c8984; font: 500 8px var(--app-font-mono); letter-spacing: .08em; }
+.ride-group-summary strong { color: #3c4c50; font: 600 11px/1.35 var(--app-font-mono); overflow-wrap: anywhere; }
 .ride-group-summary > div:last-child strong { color: var(--group-band-booking); font-size: 12px; }
 .ride-employee-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 11px; }
 .employee-request-card { min-width: 0; padding: 15px; border: 1px solid var(--group-band-border); border-radius: 5px; background: var(--group-row-bg); }
@@ -153,7 +153,7 @@
 .employee-detail-item { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
 .employee-detail-full,.employee-card-status { grid-column: 1 / -1; }
 .employee-detail-label { color: #7a8782; font: 500 8px var(--app-font-mono); letter-spacing: .08em; text-transform: uppercase; }
-.employee-detail-value { min-width: 0; color: #47565a; font-size: 11px; line-height: 1.4; }
+.employee-detail-value { min-width: 0; color: #47565a; font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
 .employee-card-date { color: #75827d; font-size: 10px; }
 .employee-card-account { display: block; overflow: hidden; padding: 5px 8px; border-radius: 3px; background: rgba(255,255,255,.48); color: #53655e; text-overflow: ellipsis; white-space: nowrap; }
 .employee-card-route { display: flex; align-items: center; gap: 5px; color: #5a6d6c; }
@@ -249,9 +249,10 @@
   .reset-button { margin-left: auto; }
   .ride-group-header { align-items: stretch; flex-direction: column; gap: 15px; padding: 14px; }
   .ride-group-heading { min-width: 0; }
-  .ride-group-summary { grid-template-columns: .8fr 1.55fr .95fr; gap: 8px; }
+  .ride-group-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .ride-group-summary > div > span { font-size: 7px; }
-  .ride-group-summary strong { font-size: 9px; }
+  .ride-group-summary strong { font-size: 9px; line-height: 1.35; overflow-wrap: anywhere; }
+  .ride-group-summary > div:last-child { grid-column: 1 / -1; }
   .ride-group-summary > div:last-child strong { font-size: 10px; }
   .ride-employee-list { grid-template-columns: 1fr; gap: 8px; padding: 9px; }
   .employee-request-card { padding: 14px; }
